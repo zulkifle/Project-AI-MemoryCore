@@ -41,7 +41,8 @@ The pattern is maintained by Habib (DevOps) and evolves. **Never write the pipel
 |---|---|
 | `C:\PROJECTS\DOCKER GITLAB\docker\argocd\README-ci.md` | The official guide: setup steps, **the template**, "What to change" table, day-to-day, failure table |
 | `C:\PROJECTS\TGNRA\Development\tgnra\.gitlab-ci.yml` | Reference app, live in production (branch `production`) |
-| `C:\PROJECTS\DOCKER GITLAB\docker\argocd\project-tgnra.yaml`, `app-tgnra-prod.yaml` | Argo CD AppProject + Application to copy for a new app |
+| `git show origin/master:argocd-config/base/` in trustgate/gitops (clone `C:\PROJECTS\DOCKER GITLAB\gitops`) | **Current way (Fakrul, 2026-11-18+)** to register an app with Argo CD: one `app-<app>-<env>.yaml` (AppProject + Application) + a line in `base/kustomization.yaml`. See *Argo CD config (App of Apps)* |
+| `C:\PROJECTS\DOCKER GITLAB\docker\argocd\project-tgnra.yaml`, `app-tgnra-prod.yaml` | Old way (manual `kubectl apply`), still used by tgnra/tgconsent. Copy the shape, but register new apps through `argocd-config` |
 | `git show 7dca7e9:deploy/prod/deployment.yaml` (in the tgnra repo) | Example prod Deployment: imagePullSecrets, `.env` Secret mount, NFS readiness probe, PVC `Prune=false` (the live copy is in trustgate/gitops `tgnra/prod/`) |
 
 If the README and the tgnra pipeline disagree, the README template wins (it's the generalised version). Mention the difference to Dejul.
@@ -120,7 +121,7 @@ push to release branch (protected, e.g. production)
 - [ ] `<app>/<env>/deployment.yaml` (+ Service, PVC, CronJob) for trustgate/gitops, modelled on tgnra prod: `imagePullSecrets: [{name: docker-registry-secret}]`, config/.env from `<app>-env` Secret, PVC `Prune=false`, NFS readinessProbe
 - [ ] App already running → **two gitops commits**: (1) live manifests unchanged + PVC annotation, check `kubectl diff` shows only that; (2) after Argo CD adopts it: imagePullSecrets + Secret mount
 - [ ] Secrets on kvm7: `<app>-env` (from `docker/<app>/<env>/.env`) and `docker-registry-secret` (copy from tgnra namespace — command in README step 2)
-- [ ] `project-<app>.yaml` + `app-<app>-<env>.yaml` from the tgnra copies; trim `namespaceResourceWhitelist` to the kinds actually used; `kubectl apply` on kvm7; wait Synced + Healthy (`kubectl -n argocd get applications.argoproj.io <app>-<env>`)
+- [ ] Register with Argo CD via **`argocd-config`** (current way): `argocd-config/base/app-<app>-<env>.yaml` copied from a sibling (e.g. `app-tgca-pilot.yaml`) + add it to `base/kustomization.yaml`; trim `namespaceResourceWhitelist` to the kinds actually used; validate with `kubectl kustomize argocd-config/cluster-DC` and `cluster-DR`; Dejul commits + pushes gitops master → Argo CD creates the app itself; wait Synced + Healthy (`kubectl -n argocd get applications.argoproj.io <app>-<env>`). Old way (`kubectl apply` of `project-<app>.yaml` + `app-<app>-<env>.yaml` on kvm7) only if DevOps says so
 
 ### Step 5: GitLab settings (Dejul)
 - [ ] Protect the release branch: push + merge = Developers + Maintainers, force push off
@@ -159,8 +160,42 @@ The template is written for Laravel. The **build** and **release** jobs are stac
 - **Rollback**: `git revert` the release commit in trustgate/gitops, push. Full playbook in *Rollback & image tags* below.
 - **Edit gitops by hand**: always `git pull --rebase origin master` first (releases commit there any time).
 - **Change .env/config**: edit master copy `docker/<app>/<env>/.env` → recreate Secret with `--dry-run=client -o yaml | kubectl apply -f -` → `kubectl rollout restart deploy/<app>`.
+- **Secret apply with Reloader**: deployment annotated `secret.reloader.stakater.com/reload: <secret>` → `kubectl apply -f secret.yaml` rolls the pod by itself; check with `rollout status`. Preview first with `kubectl diff -f secret.yaml` (values shown as `*** (before)/(after)`, exit 1 = has differences). On Windows cmd it fails with `"diff": executable file not found` → first `set KUBECTL_EXTERNAL_DIFF=C:\PROGRA~1\Git\usr\bin\diff.exe -u` (8.3 path, because kubectl splits the value on spaces).
 - **kubectl on Argo apps**: `applications.argoproj.io`, not `app` (Rancher steals the short name).
 - **selfHeal is on**: manual `kubectl edit` of managed objects gets reverted — change gitops instead.
+
+## Argo CD config (App of Apps) — `gitops/argocd-config/` (Fakrul, from 2026-11-18)
+
+Explain in Malay, plain version first: Argo CD is the worker that deploys for us; `argocd-config` is **the worker's own job list**, kept in Git too. App folders (`pkiws/prod/`...) = what to deploy; `argocd-config/` = which apps Argo CD should look after, where from, into which namespace, and what it may touch. Pattern name: **App of Apps**.
+
+```
+bootstrap-DC.yaml   (kubectl apply ONCE, by hand; prune + selfHeal)
+  └─ Application "argocd-config" → argocd-config/cluster-DC
+       └─ ../base/kustomization.yaml
+            ├─ app-<app>-<env>.yaml → AppProject + Application per app/env
+            └─ argocd-cm-patch.yaml → Argo CD's own settings
+                  └─ each Application deploys its folder, e.g. pkiws/pilot
+```
+
+| File | Role |
+|---|---|
+| `bootstrap-DC.yaml` / `bootstrap-DR.yaml` | The only thing applied by hand. Points at `cluster-DC` / `cluster-DR`. `prune + selfHeal`: manual edits to Argo CD apps are reverted to Git; an `app-*.yaml` removed from `kustomization.yaml` deletes that Application |
+| `base/app-<app>-<env>.yaml` | **AppProject** = fence (only this namespace, only these kinds; anything else fails the sync) + **Application** = "watch `<app>/<env>` in gitops master, deploy to that namespace" (`selfHeal`, `CreateNamespace=true`, no prune, no finalizer) |
+| `base/argocd-cm-patch.yaml` | Partial `argocd-cm` (ServerSideApply, Prune=false): Ingress health check that marks `ingressClassName: bunkerweb` Healthy (BunkerWeb publishes no LB status → otherwise Progressing forever) |
+| `base/app-reloader.yaml` | Stakater Reloader (Helm, `reloadStrategy: annotations`) — rolls pods when a ConfigMap/Secret they use changes |
+| `cluster-DC/kustomization.yaml` | `../base` as-is |
+| `cluster-DR/kustomization.yaml` | `../base` + patches: every repoURL/sourceRepos → the DR GitLab copy of trustgate/gitops (URL in that file); per-app DR tweaks (e.g. tgca portal schedulers off so they run only in DC) |
+
+Conventions seen in Fakrul's files:
+- One file per app+env. AppProject name = Application name: pilot `<app>-pilot`, prod `<app>` (e.g. `tgca-pilot` / `tgca`).
+- Whitelist only the kinds the folder holds (Deployment, Service, plus Secret/Ingress/PVC/CronJob where used).
+- Everything goes in `base`, so **DR runs it too** → the DR cluster also needs the app's hand-made Secrets, NFS mounts and the image in its registry, or the DR copy sits Degraded/Init. Use a `cluster-DR` patch for anything that must run in DC only.
+
+**Adding an app** = new `base/app-<app>-<env>.yaml` + one line in `base/kustomization.yaml` → `kubectl kustomize argocd-config/cluster-DC` and `cluster-DR` must build → commit + push gitops master (Dejul). No kubectl.
+
+**Moving an app registered the old way** (live Application/AppProject applied by hand): keep the **same Application name** (the release job waits on `ARGOCD_APP`). argocd-config applies over the live object and starts tracking it; the running Deployment is untouched (the app folder is the same). If the AppProject name changes (old shared project → per-env project), the old AppProject is not tracked by argocd-config, so it is never pruned: reuse its name for the prod file later, or delete it by hand once nothing uses it. Delete the old copies in `docker/argocd/` (or the app repo's `deploy/argocd/`) so there is one source.
+
+Status (2026-11-20): tgnra, tgconsent still old way (`docker/argocd/`). KASTAM `custom-pilot` was applied by hand from `trustgate/custom` `deploy/argocd/` (project `custom` covering both namespaces); draft `argocd-config/base/app-custom-pilot.yaml` (project `custom-pilot`, Deployment + Service only) written for Zul, not committed. `gitops/README.md` still says Applications live in the docker repo — stale.
 
 ## Rollback & image tags (answers Dejul asked for, 2026-11-13..17, MTSA KASTAM)
 
@@ -270,3 +305,4 @@ Don't use these to roll back:
 
 **Lv.1** (2026-11-10) — extracted from trustgate/tgnra (`production`, image 1.06) + `docker/argocd/README-ci.md`; first target: MTSA KASTAM (Java 8 / Maven WAR / WildFly 18).
 **Lv.2** (2026-11-17) — added the first Java pipeline (KASTAM #550, green) and the rollback & image-tag playbook from Dejul's questions.
+**Lv.3** (2026-11-20) — added Fakrul's App of Apps (`gitops/argocd-config`: bootstrap, per-app AppProject+Application, argocd-cm patch, DC/DR Kustomize overlays); app registration is now a gitops commit, not `kubectl apply`; migration notes for apps registered the old way.

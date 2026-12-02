@@ -2,8 +2,29 @@
 *Temporary working memory - resets each session, provides recap when AI restarts*
 
 ## Active Project
-- Name: **KVM7DC etcd maintenance — 4→3 members + etcd on NVMe** (session 49, 2026-11-18/19). See below.
-- Previous: LHDN e-Invoice (sessions 46-47), FCPO bot customsupp 1.6 (session 48).
+- Name: **jumio-proxy-integration (v2)** — sessions 50 + 52 (2026-11-26 → 2026-12-02), #1
+- Context: Spring Boot multi-tenant Jumio eKYC proxy (adacash, finwau, atx) + MTSS SOAP; app repo `trustgate/jumio-proxy` master `f4e38cb` (1.15); pilot via GitLab CI → gitops `jumioproxy/pilot` → Argo `jumioproxy-pilot`
+- Details: `projects/active/jumio-proxy-integration-v2.md` (session 2026-11-26 → 12-02)
+
+## Previous Active Project
+- Name: **TG SeQureMail (MyTrustMail)** — resumed 2026-11-30 (session 51); repo clean on `feature/hsm-key-management` = master `83ad38d`; HSM waits for Farzani's partition
+- Previous: KVM7DC etcd maintenance (session 49), LHDN e-Invoice (46-47), FCPO bot 1.6 (48).
+
+## Session 52 (2026-11-26 → 2026-12-02) — jumio-proxy 1.11–1.15 on pilot, X-Api-Key fixed, ICD v1.1 + ATX ✅ SAVED
+1. GitOps CI/CD for jumio-proxy pilot (tgnra pattern); 1.12 user details saved to `jumio_session`; 1.13 per-tenant `require-user-details`.
+2. Found the X-Api-Key check was dead since June (path mismatch after multi-tenant). 1.14 fix + log-only mode; 1.15 per-project keys (global key = Trustgate only). Tested: 18 unit, 63-case + 26-case local matrices, live pilot run.
+3. 2026-12-02: gitops `b2a5e67` log-only → master `f4e38cb` → release `6ddf0ff` Healthy → Zul applied pilot secret.yaml → live test OK (own key silent, others WARN).
+4. ICD v1.1 (generic) + ATX copy with both keys (gitignored docx). Zul's choices: section 4 generic with dummy examples (no status), "5. API URLs and Credentials", no Jumio callback row, user details "Yes" in the doc while atx config stays `false`.
+5. Answered client questions (404 causes, Q4–Q10, userReference on reprocess-images).
+
+### Pending / Next
+- Send ATX ICD (encrypt in Word, password via another channel) + finwau pilot key.
+- Watch `kubectl -n jumioproxy-pilot logs deploy/jumioproxy-pilot | findstr X-Api-Key` → then gitops `JUMIO_PROXY_API_KEY_MODE=enforce` (Jessy prepares).
+- Prod upgrade: `require-user-details: false` ×3, apply atx, tenant config → Secret, adacash key into tenant; don't commit `production/configmap.yaml` / `pilot/secret.yaml` (both tracked, modified).
+- Confirm with MTSS: EnrolAndSignPDF straight after PROCESSED (ICD 3.4 says yes, based on proxy behaviour only).
+- After stable: REMIND Zul to delete stale `docker/jumio-proxy/pilot` deployment/configmap/jar/Dockerfile + leftover ConfigMap `jumioproxy-config` in `jumioproxy-pilot`.
+- Flip atx `require-user-details: true` once `jumio_session` shows userId/email/mobileNo always sent.
+- Older: DR cluster Secrets for jumioproxy-pilot; rotate credentials in git history; INSERT-only DB user.
 
 ## Session 49 (2026-11-18/19) — KVM7DC etcd slowness: scripts + guide + CRF ✅ SAVED
 1. Fakrul asked Zul for help: etcd latency far above p99 < 10 ms. Investigated read-only via the tunnel: `slow fdatasync` (>1 s, max 2.4 s) on all 4 nodes, kvm7 (leader) worst, late heartbeats; kvm8 precheck: 567 "apply took too long"/h. Root cause: etcd, Longhorn (22 vols x3, Prometheus writes non-stop), containerd all on one `sda` HDD. `nvme0n1` 447G at `/mysql` on kvm7/kvm8/kvm10 (Zul confirmed kvm7/kvm10).

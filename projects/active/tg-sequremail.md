@@ -12,7 +12,8 @@
 - **Due Date**: TBD
 
 ## Current Status
-- **Last Accessed**: 2026-11-10 (session 44 — Firefox Add-ons (AMO) submission) — position #1
+- **Last Accessed**: 2026-11-30 (session 51 — project resumed from #3) — position #1
+- **Session 51 (2026-11-30)** — Project resumed from position #3. Repo check: branch `feature/hsm-key-management` = master = origin/master = `83ad38d` (2026-11-06, key-api 1.14), working tree clean — HSM branch has no code yet. Work since the last project save (in memory only): 11-03 drag-drop fix + recipient→subscriber upgrade (admin 1.14), 11-04/05 MTM- lookup + enterprise auto-enrol + bulk assign-to-company (key-api 1.13, admin 1.15-1.17), 11-06 company change keeps certs (key-api 1.14), 11-19 Luna HSM S750 client setup (waiting Farzani's partition).
 - **Session 44 (2026-11-10)** — **Firefox Add-ons (AMO): SUBMITTED 2026-11-10** by Zul (no code changes; guided form-filling only). ZIP = `dist\MyTrustMail-firefox-pilot-v1.0.2.zip` (built 2026-11-03; confirmed by Zul).
   - Listing choices: Support email `helpdesk@msctrustgate.com`; support website `https://digitalid2.msctrustgate.com/mytrustmail/contact`; License **All Rights Reserved** (proprietary; bundled PDF.js Apache-2.0 + qrcode.js MIT keep their own licences); category Privacy & Security.
   - **Privacy Policy field** (AMO wants the full text, not a URL): pasted a shortened MyTrustMail-specific policy based on the `91e6674` page — it *supplements* the corporate notice (first line links `msctrustgate.com/privacy-notice-view`), DPO `dpo@msctrustgate.com` + `helpdesk@`. Note: management had said "corporate notice as-is" — this text differs from the Chrome listing (`/privacy` redirect). If boss objects, align the two.

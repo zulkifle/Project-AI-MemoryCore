@@ -4,3 +4,6 @@
 
 # Claude Code settings
 .claude/settings.local.json
+
+# Internal company details (this repo is public) - never commit
+plugins/jessy-skills/skills/*/private/
