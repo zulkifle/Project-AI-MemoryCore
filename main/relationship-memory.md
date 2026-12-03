@@ -68,6 +68,7 @@
 - **Runs deploys himself** (2026-11-18): for the FCPO bot he asked for copy-paste commands (git push, docker build/push, kubectl) and ran them himself — give the full ordered block plus verify/test steps.
 - **Likes casual chat too** (2026-11-10): "dah jarang borak2 kosong" — when he opens a casual topic, slow down, ask about him (health, class), and keep it light before going back to work.
 - **Clarify scope words like "bot baru"** (2026-11-10): he wanted a new Telegram bot/chat but the SAME service/pod — not a second deployment. When he asks for something "separate", confirm whether he means the user-facing side or the infrastructure.
+- **Routine admin → automate it** (2026-12-03): for the monthly claim he wants to only drop screenshots in a Drive folder and have Jessy do the rest (fill Excel, words, PDF). Turn repeated chores into a skill + script, and verify the output before reporting.
 - **Secrets hygiene**: he once pasted an API-like token into chat while following kubectl steps (2026-11-10). Give copy-paste commands that only need one clearly marked placeholder replaced, and remind him not to paste keys in chat.
 - **Git Branching**: When a fix branch is already pending merge on hold for external sign-off, prefers stacking new related fixes on top of it rather than branching independently off master — consolidates into one MR instead of several pending ones (confirmed 2026-07-16, MyTrustID Desktop: `fix/rsa-keygen-crash-handling` stacked on `fix/autoupdate-elevation`)
 

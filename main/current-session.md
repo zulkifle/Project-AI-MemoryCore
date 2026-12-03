@@ -10,6 +10,17 @@
 ## Previous Active Project
 - Name: **jumio-proxy-integration (v2)** — sessions 50 + 52 (2026-11-26 → 2026-12-02); pilot 1.15 log-only X-Api-Key
 
+## Session 53 (2026-12-03) — Monthly claim: new skill `monthly-claim` + NOV 2026 claim ✅ SAVED
+1. Checked Zul's `Borang Claim-All in.xls` (Oct 2026 Baucaruncit: Celcom 79.80 + Claude 89.42 = 169.22). Words line correct. Found that the Claude receipt no. on the voucher was not visible in any attached screenshot (only the invoice no. was) → made a fixed copy in the scratchpad; the auto-mode classifier blocked writing to the G: file (Zul's go-ahead was ambiguous). Zul confirmed the Claude amount comes from the bank-debit line (RM, not USD).
+2. Zul asked for a skill: he only uploads screenshots to `G:\My Drive\CLAIM COMPANY\<MON YYYY>\` (new folder each month); Jessy fills the template, pastes the images like his example, outputs PDF in the same folder.
+3. Built skill `monthly-claim` Lv.1 (plugin 1.16.0) + `scripts/fill-claim.ps1` (Excel COM: copy template → keep only Baucaruncit → fill rows 12-23, Malay amount-in-words in A26, one A4 page block per document F:O/P:Y/..., restore zoom 95, check page count, save .xls + export .pdf). Fixed during test: macOS screenshot names with U+202F before "PM", COM cast errors (cast to [string]/[double]), blank page from `ResetAllPageBreaks` resetting zoom to 100.
+4. First run NOV 2026: Claude RM90.32 (25-Nov, invoice no.) + Celcom RM85.45 (bill statement no.) (26-Nov) = RM175.77 → `Claim November 2026.pdf` (3 pages, verified) + `.xls`.
+
+### Pending / Next
+- Zul: print/sign NOV 2026 claim; fix Oct C13 himself if still needed (fixed copy in old scratchpad, may be cleared).
+- Rows are sorted by date (Claude above Celcom) — change if Zul prefers Celcom first.
+- `README.md` stray edit in this repo still left out of the commit — ask Zul whether to discard.
+
 ## Session 52 (2026-11-26 → 2026-12-02) — jumio-proxy 1.11–1.15 on pilot, X-Api-Key fixed, ICD v1.1 + ATX ✅ SAVED
 1. GitOps CI/CD for jumio-proxy pilot (tgnra pattern); 1.12 user details saved to `jumio_session`; 1.13 per-tenant `require-user-details`.
 2. Found the X-Api-Key check was dead since June (path mismatch after multi-tenant). 1.14 fix + log-only mode; 1.15 per-project keys (global key = Trustgate only). Tested: 18 unit, 63-case + 26-case local matrices, live pilot run.

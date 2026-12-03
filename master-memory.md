@@ -44,7 +44,7 @@ Project files stored in projects/active/ and projects/archived/.
 ### 🔌 **Skill Plugin System**
 - Plugin: `jessy-skills` (Claude Code plugin)
 - Location: `plugins/jessy-skills/`
-- Skills: 27 active skills
+- Skills: 28 active skills
   - `springboot-restful` — Auto-triggers on all Spring Boot / Java REST tasks
   - `save-memory` — Triggers on "save", "save memory", "save progress"
   - `mygpki-signing` — Triggers on MyGPKI INTERNAL signing, MTSA PDF signing, iText5 CMS flow
@@ -71,6 +71,7 @@ Project files stored in projects/active/ and projects/archived/.
   - `hedge-fund-analysis` — Triggers on "analisis saham [X]", "equity analysis", "hedge fund analysis", "fair value [stock]", "analisis FCPO", or Dejul's "Act as a professional equity analyst" prompt — 10-section analyst report (Executive Summary view Positive/Neutral/Negative, business, financials, drivers, risks, valuation P/E P/B EV/EBITDA yield + peers, technicals, bull/base/bear fair values, trading plan, final thesis); always states date + price, labels facts (source+date) vs "Andaian:"; commodity mode for FCPO swaps valuation for spreads/curve/cost and keeps the 6-factor scorecard bias
   - `trustgate-gitops-cicd` (Lv.3: App of Apps `gitops/argocd-config` — register an app = add `base/app-<app>-<env>.yaml` + kustomization line, commit; DC/DR overlays) — Triggers on "buat CI/CD", "setup CI CD", ".gitlab-ci.yml", "follow tgnra", "gitops", "argocd", or a failed release job — Trustgate pattern from trustgate/tgnra + `docker/argocd/README-ci.md`: review (SonarQube) → build (buildkit rootless → Nexus `<app>:<VERSION>` + sha256 digest) → release (commit `localhost:30453/<app>:<VERSION>@<digest>` into trustgate/gitops `<app>/<env>/`, wait for Argo CD Synced + Healthy); pipeline never touches the cluster; always copy the template from README-ci.md; Java/Maven WAR adaptation (test stage + Sonar binaries/JaCoCo + multi-stage Dockerfile) proven by MTSA KASTAM pipeline #550 (2026-11-13). Lv.2 adds the `<VERSION>-<short sha>` tag + Nexus keep-newest-3 cleanup (README-ci.md change 2026-11-12) and a rollback & image-tag playbook
   - `bcms-iso22301` (Lv.1) — Triggers on "BCMS", "ISO 22301", "BIA", "RTO/RPO/MTPD", "BCP", "DRP", "DR drill", "failover/failback", "restore test", "audit BCMS" — ISO 22301:2019 for DevOps: clause-by-clause evidence, BIA/RA/BCSS method, failover + failback + drill playbook, 17 templates; company details only in its git-ignored `private/` folder (this repo is public)
+  - `monthly-claim` (Lv.1) — Triggers on "claim", "buat claim", "claim bulan [X]", "baucar wang runcit" — Zul drops screenshots in `G:\My Drive\CLAIM COMPANY\<MON YYYY>\`; Jessy reads them, fills the Baucaruncit sheet of the claim template (copy only), one page per document, amount in Malay words, saves `Claim <Month> <YYYY>.xls/.pdf` in the same folder via `scripts/fill-claim.ps1`
 - Add new skills: Create folder in `plugins/jessy-skills/skills/`
 
 ## 🔥 Essential Components (Always Load)

@@ -16,6 +16,7 @@ Jessy AI companion skill plugins for Claude Code.
 | `signing-labs` | "signing lab", "signing test", "new hash class", "PDF_prepareHash", "MyTrustPDFSigner_IT5" | iText5 deferred signing lab: hash prep classes, embed classes, test runners, PKIWS integration |
 | `dotnet-native-crash-diagnosis` | Native crash w/ no managed exception, WinDbg, WOW64/Prefer32Bit, PKCS#11 driver crash, .vdproj architecture mismatch | WinDbg dump analysis, PE-header bitness verification, MSI architecture verification via COM, process isolation for native SEH faults, pkcs11-logger setup |
 | `bcms-iso22301` | "BCMS", "ISO 22301", "BIA", "RTO/RPO", "DRP", "DR drill", "failover", "restore test", "audit BCMS" | ISO 22301:2019 for DevOps: clause evidence, BIA/RA/strategy method, failover/failback/drill playbook, templates |
+| `monthly-claim` | "claim", "buat claim", "claim bulan [X]", "baucar wang runcit", "monthly claim" | Monthly petty-cash claim from screenshots in Google Drive: fills the Baucaruncit voucher (date, details, bill/receipt no, RM, amount in Malay words), one page per document, saves .xls + .pdf |
 
 ## Adding New Skills
 
