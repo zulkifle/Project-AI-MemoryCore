@@ -2,13 +2,13 @@
 *Temporary working memory - resets each session, provides recap when AI restarts*
 
 ## Active Project
-- Name: **jumio-proxy-integration (v2)** — sessions 50 + 52 (2026-11-26 → 2026-12-02), #1
-- Context: Spring Boot multi-tenant Jumio eKYC proxy (adacash, finwau, atx) + MTSS SOAP; app repo `trustgate/jumio-proxy` master `f4e38cb` (1.15); pilot via GitLab CI → gitops `jumioproxy/pilot` → Argo `jumioproxy-pilot`
-- Details: `projects/active/jumio-proxy-integration-v2.md` (session 2026-11-26 → 12-02)
+- Name: **TG SeQureMail (MyTrustMail)** — session 51 (2026-11-30 → 12-03), #1
+- Context: HSM key custody on `feature/hsm-key-management` (5 local commits, not pushed): spec approved, A1 (V28 + admin label) + A2 (KeyCustody router) done, key-api 85/85
+- Next: Zul picks the CSR proof-of-possession option (A recommended) → A3 call sites
+- Details: `projects/active/tg-sequremail.md` (session 51)
 
 ## Previous Active Project
-- Name: **TG SeQureMail (MyTrustMail)** — resumed 2026-11-30 (session 51); repo clean on `feature/hsm-key-management` = master `83ad38d`; HSM waits for Farzani's partition
-- Previous: KVM7DC etcd maintenance (session 49), LHDN e-Invoice (46-47), FCPO bot 1.6 (48).
+- Name: **jumio-proxy-integration (v2)** — sessions 50 + 52 (2026-11-26 → 2026-12-02); pilot 1.15 log-only X-Api-Key
 
 ## Session 52 (2026-11-26 → 2026-12-02) — jumio-proxy 1.11–1.15 on pilot, X-Api-Key fixed, ICD v1.1 + ATX ✅ SAVED
 1. GitOps CI/CD for jumio-proxy pilot (tgnra pattern); 1.12 user details saved to `jumio_session`; 1.13 per-tenant `require-user-details`.
