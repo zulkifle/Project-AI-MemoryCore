@@ -29,4 +29,4 @@
 ---
 ## System Status
 - **Total Projects**: 14 (9 active + 5 archived)
-- **Last Updated**: 2026-12-03 - save project: TG SeQureMail moved #2 → #1 (session 51: HSM key custody design + A1/A2)
+- **Last Updated**: 2026-12-03 - save project: TG SeQureMail #1 (session 51: HSM key custody design + A1/A2; CSR proof-of-possession explained, choice A pending)
