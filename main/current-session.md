@@ -10,6 +10,16 @@
 ## Previous Active Project
 - Name: **jumio-proxy-integration (v2)** — sessions 50 + 52 (2026-11-26 → 2026-12-02); pilot 1.15 log-only X-Api-Key
 
+## Session 54 (2026-12-04 → 12-07) — NOV 2026 claim: clinic receipt added ✅ SAVED
+1. Zul dropped `klinik bawak anak sakit.jpeg` (Klinik Utama receipt, child's visit, 24-Nov-26, RM40.00) into `G:\My Drive\CLAIM COMPANY\NOV 2026\`.
+2. Re-read all screenshots (old `items.json` was gone) and re-ran `fill-claim.ps1`: Klinik RM40.00 (24-Nov) + Claude RM90.32 (25-Nov) + Celcom RM85.45 (26-Nov) = **RM215.77**, words "(RM Dua Ratus Lima Belas Ringgit dan Tujuh Puluh Tujuh Sen Sahaja)". PDF 4 pages, verified; `.xls` + `.pdf` replaced.
+3. Skill `monthly-claim` updated (still Lv.1): clinic receipt row in field rules + late-file re-run note.
+
+### Pending / Next
+- Zul: confirm with finance whether the clinic receipt belongs on the petty-cash voucher or a separate medical claim form; then print/sign.
+- Description "Rawatan klinik anak" — change if finance wants a different wording.
+- `README.md` stray edit still left out of the commit — ask Zul whether to discard.
+
 ## Session 53 (2026-12-03) — Monthly claim: new skill `monthly-claim` + NOV 2026 claim ✅ SAVED
 1. Checked Zul's `Borang Claim-All in.xls` (Oct 2026 Baucaruncit: Celcom 79.80 + Claude 89.42 = 169.22). Words line correct. Found that the Claude receipt no. on the voucher was not visible in any attached screenshot (only the invoice no. was) → made a fixed copy in the scratchpad; the auto-mode classifier blocked writing to the G: file (Zul's go-ahead was ambiguous). Zul confirmed the Claude amount comes from the bank-debit line (RM, not USD).
 2. Zul asked for a skill: he only uploads screenshots to `G:\My Drive\CLAIM COMPANY\<MON YYYY>\` (new folder each month); Jessy fills the template, pastes the images like his example, outputs PDF in the same folder.

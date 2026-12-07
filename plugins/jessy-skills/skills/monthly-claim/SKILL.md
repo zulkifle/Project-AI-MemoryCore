@@ -63,6 +63,7 @@ When this skill activates, output:
 |---|---|---|---|---|---|
 | CelcomDigi postpaid bill | **Bill Date** | `Postpaid celcom digi` | **Bill Statement Number** (not Account/Service No.) | **Total Amount Due**. If Overdue Charges > 0, use **Current Charges** and flag it | Bill page 1 |
 | Claude (Anthropic) subscription | Invoice **Date of issue** | `Claude AI subscription` | **Invoice number** shown on the invoice (e.g. `XXXXXXXX-0013`, increments monthly) | The **RM** on the bank-debit screenshot (`USD 21.60 ANTHROPIC* CLAUDE ... -RM xx.xx`), not a USD conversion | Bank line on top, invoice below, same page |
+| Clinic receipt (child's visit, phone photo of paper receipt) | Receipt **Date** | `Rawatan klinik anak` | Receipt **No.** | Receipt **Total** | The photo. Remind Zul to check with finance whether medical goes on this voucher or a separate medical claim form |
 | Anything else | Receipt/bill date | Short plain description in the same style | The number printed on the attached image | RM actually paid | All its screenshots |
 
 Rules that came from real corrections:
@@ -100,3 +101,4 @@ The script builds it. Format follows Zul's template exactly:
 ## History
 
 - **Lv.1 (2026-12-03)**: created from the Oct 2026 manual claim (Celcom + Claude) and first run on `NOV 2026` (Claude RM90.32 + Celcom RM85.45 = RM175.77, 3-page PDF verified).
+- **Lv.1 update (2026-12-04)**: Zul added a clinic receipt to `NOV 2026` after the first run → re-run of the whole month (Klinik RM40.00 + Claude RM90.32 + Celcom RM85.45 = RM215.77, 4 pages verified). A late file = re-read ALL images and regenerate; the old `items.json` lives in a session scratchpad and is usually gone. Paper-receipt photos print fine as long as No./Date/Total are readable. Keep personal IDs (names, NRIC) on receipts out of this public repo.
