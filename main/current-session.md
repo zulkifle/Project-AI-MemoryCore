@@ -20,6 +20,16 @@
 ### Pending / Next
 - Zul sends the email; when the vendor answers (signing component, PROD log, config) → confirm the cause and check a new UAT batch has item signatures before GWC.
 
+## Session 56 (2026-12-07 → 12-08) — eCourt MyTrustID: signing timeout on mobile hotspot ✅ SAVED
+1. Client report: eCourt token signing works on the court network only, never on a hotspot. Zul suspected `SignPDFHashWebSocketService.cs`. Log (4 Dec) proved the stall is in the outbound SOAP calls to the court EIP gateway: **TimeStampWS 12 failures** (11 × exactly 100 s default timeout), CertVerifierWS 6, only 2 successes out of 20.
+2. User's nslookup screenshots: court Wi-Fi resolves EIP to an internal IP, hotspot to the public IP → two different paths. Same app/config/creds → not auth, not app code; the public path on the court side is the likely cause. Ping is blocked for everyone (proved from office), WSDL GET is answered by the gateway itself, so neither test exercises the failing POST.
+3. Gave Zul CMD `curl` loop test commands and an English email draft for the court IT team (timetable + 4 questions). Details in `projects/active/mytrustid-desktop.md` (2026-12-07).
+
+### Pending / Next
+- Zul sends the email to court IT (attach both nslookup screenshots; mask the user's IC if attaching the log).
+- User runs the 20× curl loop on hotspot and court Wi-Fi → compare.
+- Offered, waiting for Zul's go: SOAP POST `getTimeStamp` test from Zul's PC (office line vs phone hotspot); app fix = 30 s timeout + 1 retry + clear error message (eCourt folder is not a git repo — ask where to commit).
+
 ## Session 55 (2026-12-07 → 12-08) — MyTrustMail sales decks (CEO request) + new skill `product-sales-deck` ✅ SAVED
 1. Zul asked whether Jessy can work with PowerPoint → yes, by generating real .pptx files (pptxgenjs, rendered and checked in PowerPoint over COM; no LibreOffice on this PC).
 2. CEO asked for MyTrustMail slides for the sales team. Zul pasted the "MASTER PROMPT: Enterprise Product Sales Presentation & Sales Enablement" → saved as skill `product-sales-deck` Lv.1 (plugin 1.17.0): SKILL.md + `references/master-prompt.md` + `scripts/deck-kit.js` (product-neutral pptxgenjs kit) + `scripts/export-slides.ps1` (PowerPoint COM → PNG, `-Pdf`).
