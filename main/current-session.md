@@ -10,6 +10,27 @@
 ## Previous Active Project
 - Name: **jumio-proxy-integration (v2)** — sessions 50 + 52 (2026-11-26 → 2026-12-02); pilot 1.15 log-only X-Api-Key
 
+## Session 56 (2026-12-04 → 12-08) — ST3 Ace token issue in a bank's cheque clearing UAT (analysis only) ✅ SAVED
+1. Zul dropped logs + `.MMYR` clearing files + `flow.jpeg` in `Downloads\ST3 Ace Token Issue\` (OCCS → GWC → PayNet → ICCS, all on ST3 Ace tokens). ICCS failed inward verify with 518 (ASN.1 parse error).
+2. Decoded the `.MMYR` files (2048-byte header + fixed item records): the UAT outward file has NO item signatures (MICR + image fields = spaces); PROD outward has 2 CMS per item (SHA-1/RSA, no signed attrs, legacy encoder). The UAT inward header has GWC's SHA-256 CMS (signed 12 min after OCCS submit) → GWC + token OK.
+3. Root cause: the OCCS item-signing step never ran (no SCE call in `sce.log` at batch time, no error logged; file still "successfully submitted"). ICCS just receives blanks → 518. Token itself signs fine (manual SCE tests OK). Side issue already fixed by the bank: wrong cert-repository URL in ICCS `profile.ini` (HTTP 405 → SCE 551).
+4. Hypothesis (unconfirmed): OCCS signs items with an older component (not SCE v2.1.0) that still points to the old token, or uses a combined hash+sign mechanism ST3 Ace rejects (like `CKM_ECDSA_SHA256` before).
+5. Wrote an English findings email for the bank/vendor: evidence table per step, likely cause, 4 requests (signing component, PROD log, UAT signing config, re-test), and recommendations (fail loudly when signing fails; app log prints the token PIN in plain text → remove + change PIN).
+
+### Pending / Next
+- Zul sends the email; when the vendor answers (signing component, PROD log, config) → confirm the cause and check a new UAT batch has item signatures before GWC.
+
+## Session 55 (2026-12-07 → 12-08) — MyTrustMail sales decks (CEO request) + new skill `product-sales-deck` ✅ SAVED
+1. Zul asked whether Jessy can work with PowerPoint → yes, by generating real .pptx files (pptxgenjs, rendered and checked in PowerPoint over COM; no LibreOffice on this PC).
+2. CEO asked for MyTrustMail slides for the sales team. Zul pasted the "MASTER PROMPT: Enterprise Product Sales Presentation & Sales Enablement" → saved as skill `product-sales-deck` Lv.1 (plugin 1.17.0): SKILL.md + `references/master-prompt.md` + `scripts/deck-kit.js` (product-neutral pptxgenjs kit) + `scripts/export-slides.ps1` (PowerPoint COM → PNG, `-Pdf`).
+3. Verified every claim in the product code first; corrections to the brief and the open questions are in the validation notes in the product folder (kept out of this public repo).
+4. Built: customer deck 12 slides + training deck 18 slides (INTERNAL), validation notes (9 open questions, 4 screenshots to add), all in `C:\PROJECTS\SEQURE MAIL\Documentation\Others\` (build script in `sales-deck-build\`, not in this public repo).
+5. Zul spotted internal training info in the customer deck → fixed: CUSTOMER_MODE notes (key message/script/points only), internal guidance moved to `... Customer Deck Presenter Guidance (INTERNAL).md`, mock-up label "Illustration", FAB pills "WHAT IT DOES / WHAT YOU SEE / WHY IT MATTERS", customer PDF (no notes) for sharing. Rule recorded in the skill.
+
+### Pending / Next
+- Product team: answer the 9 open questions; drop real screenshots for customer slides 4/5/7/11 → rebuild via `build-decks.js` (never hand-edit the .pptx).
+- `README.md` stray edit still left out of the commit — ask Zul whether to discard.
+
 ## Session 54 (2026-12-04 → 12-07) — NOV 2026 claim: clinic receipt added ✅ SAVED
 1. Zul dropped `klinik bawak anak sakit.jpeg` (Klinik Utama receipt, child's visit, 24-Nov-26, RM40.00) into `G:\My Drive\CLAIM COMPANY\NOV 2026\`.
 2. Re-read all screenshots (old `items.json` was gone) and re-ran `fill-claim.ps1`: Klinik RM40.00 (24-Nov) + Claude RM90.32 (25-Nov) + Celcom RM85.45 (26-Nov) = **RM215.77**, words "(RM Dua Ratus Lima Belas Ringgit dan Tujuh Puluh Tujuh Sen Sahaja)". PDF 4 pages, verified; `.xls` + `.pdf` replaced.
