@@ -10,7 +10,7 @@
 ## Previous Active Project
 - Name: **jumio-proxy-integration (v2)** — sessions 50 + 52 (2026-11-26 → 2026-12-02); pilot 1.15 log-only X-Api-Key
 
-## Session 56 (2026-12-04 → 12-08) — ST3 Ace token issue in a bank's cheque clearing UAT (analysis only) ✅ SAVED
+## Session 57 (2026-12-04 → 12-08) — ST3 Ace token issue in a bank's cheque clearing UAT (analysis only) ✅ SAVED
 1. Zul dropped logs + `.MMYR` clearing files + `flow.jpeg` in `Downloads\ST3 Ace Token Issue\` (OCCS → GWC → PayNet → ICCS, all on ST3 Ace tokens). ICCS failed inward verify with 518 (ASN.1 parse error).
 2. Decoded the `.MMYR` files (2048-byte header + fixed item records): the UAT outward file has NO item signatures (MICR + image fields = spaces); PROD outward has 2 CMS per item (SHA-1/RSA, no signed attrs, legacy encoder). The UAT inward header has GWC's SHA-256 CMS (signed 12 min after OCCS submit) → GWC + token OK.
 3. Root cause: the OCCS item-signing step never ran (no SCE call in `sce.log` at batch time, no error logged; file still "successfully submitted"). ICCS just receives blanks → 518. Token itself signs fine (manual SCE tests OK). Side issue already fixed by the bank: wrong cert-repository URL in ICCS `profile.ini` (HTTP 405 → SCE 551).
