@@ -6,7 +6,7 @@
 
 | Pos | Project | Last Modified | Due Date | Completion | Status |
 |-----|---------|--------------|----------|------------|--------|
-| 1 | **[jumio-proxy-integration (v2)](./active/jumio-proxy-integration-v2.md)** | 2026-12-07 | TBD | 100% (maintenance) | **Prod on GitOps + 1.15** (2026-12-07): config moved to Secret, Argo `jumioproxy` (`apps/jumioproxy/prod`), manual CI release `build:jumioproxy`; adacash/finwau (new Jumio account) verified live. Pilot moved to `apps/jumioproxy/pilot`. Both log-only. Next: ATX prod test, X-Api-Key WARN watch -> enforce, delete old ConfigMap + stale manual files. |
+| 1 | **[jumio-proxy-integration (v2)](./active/jumio-proxy-integration-v2.md)** | 2026-12-09 | TBD | 100% (maintenance) | **1.16 live on pilot + prod** (2026-12-09): session log ON to the shared eKYC table `ekyc.ekyc_proxy` (provider column), prod rows confirmed by Zul. GitOps (Argo `jumioproxy` / `jumioproxy-pilot`), both API-key log-only. Next: drop old pilot `jumio_session`, CI empty-digest check (offered), API-key enforce, atx MTSS verify, delete stale ConfigMap + manual files. |
 | 2 | **[TG SeQureMail](./active/tg-sequremail.md)** (now MyTrustMail) | 2026-12-03 | TBD | Phase 1 ~99% / BRS ~45% | Session 51 (11-30 → 12-03): **HSM key custody** — design approved (spec `docs/specs/2026-12-03-hsm-key-custody-design.md`, H1-H9), A1 (V28 + honest admin key label) and A2 (KeyCustody router, 503 HSM_UNAVAILABLE) built, key-api 85/85. Branch `feature/hsm-key-management` 5 commits LOCAL, not pushed. Open: CSR proof-of-possession choice (A recommended) → A3 call sites. C-phase waits for the Luna partition. Still pending: AMO verdict, local extension test, recipient privacy consent pop-up. |
 | 3 | **[MyTrustID Desktop](./active/mytrustid-desktop.md)** | 2026-11-12 | TBD | 90% | Session 25-26: ECC pickup on ST3Ace fixed (`CertificateRequest.cs`, commit `261ef35` on `fix/ecc-csr-pickup-st3ace`, pushed, Zul tested OK). Reviewed impact on other tokens: RSA untouched, ECC safer (fallback to old mechanism). Next: ECC + RSA pickup on another token type before MR/merge to master. |
 | 4 | **[MTSA v1.0.8.2-JKR](./active/mtsa-v1082-jkr.md)** (JKR SKALA) | 2026-10-15 | — | 100% (delivered) | Reactivated from archive 2026-10-15. Repo clean on `MTSA-JKR`, HEAD `8521b9b` (2026-06-04), in sync with origin. Last client action: OTP expiry 60s config change on server. |
@@ -29,4 +29,4 @@
 ---
 ## System Status
 - **Total Projects**: 14 (9 active + 5 archived)
-- **Last Updated**: 2026-12-07 - save project: jumio-proxy-integration (prod GitOps + 1.15)
+- **Last Updated**: 2026-12-09 - save project: jumio-proxy-integration (1.16 shared session table live on prod)

@@ -8,7 +8,7 @@
 - Details: `projects/active/tg-sequremail.md` (session 51)
 
 ## Previous Active Project
-- Name: **jumio-proxy-integration (v2)** — sessions 50 + 52 + 58 (2026-11-26 → 2026-12-09); 1.16 shared table ekyc.ekyc_proxy live on pilot, prod pending
+- Name: **jumio-proxy-integration (v2)** — sessions 50 + 52 + 58 (2026-11-26 → 2026-12-09); 1.16 shared table ekyc.ekyc_proxy live on pilot AND prod (2026-12-09, rows confirmed)
 
 ## Session 58 (2026-12-08 -> 12-09) - jumio-proxy prod checks + 1.16 shared eKYC session table + gitops custom move (IN PROGRESS) SAVED
 1. Reviewed the jumio-proxy `.gitlab-ci.yml` (pilot + prod share one file; prod = manual build -> auto release) and gave Zul a simple GitOps flow (CI build -> runner updates trustgate/gitops -> Argo syncs). Moved KASTAM `custom` into `gitops/apps/custom/{pilot,prod}` (Argo apps + CI GITOPS_PATH updated; Zul pushed, release confirmed).
@@ -18,7 +18,7 @@
 5. Pilot rolled out 1.16: Secret db-url -> DB ekyc, rows verified by Zul, old `jumio_session` rows copied across. Prod table `ekyc.ekyc_proxy` already created by Zul.
 
 ### Pending / Next
-- Prod (quiet hours, in this order): fill `production\secret.yaml` db-url (DB ekyc via MySQL Router RW port) + user/password -> apply -> press build:jumioproxy on pipeline 80c038b -> push gitops `apps/jumioproxy/prod/deployment.yaml` (SESSION_LOG_* env, local uncommitted). Wrong order = CreateContainerConfigError or failed inserts.
+- DONE 2026-12-09: prod Secret db-* applied -> build/release 1.16 (`6d15fec`) -> gitops session log ON (`a68128c`) -> pod healthy, 0 insert failures, Zul confirmed rows. Offered: CI release must fail on an empty digest (`03a5ef7` had none). kubeconfig_KVM7DC now works without a tunnel.
 - Pilot: count check then DROP the old `jumio_session` in the MTSS DB.
 - jumio-proxy `.gitlab-ci.yml` has an uncommitted local edit by Zul (3 comment lines removed) - his call.
 - Then: API-key enforce (morning), atx MTSS verify on next callback, tell atx their postback URL returns 404, finwau postback 403.
