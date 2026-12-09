@@ -1,3 +1,5 @@
+
+
 # 🧠 **AI MemoryCore** - Universal AI Memory Architecture
 *A simple template for creating persistent AI companions that remember you*
 
@@ -13,7 +15,7 @@
 - **Simple Setup**: 30-second automated setup or manual customization
 - **Markdown Database**: Human-readable `.md files` store all memory
 - **Session Continuity**: RAM-like working memory for smooth conversation flow
-- **Self-Maintaining**: Updates memory through natural conversation
+- **Self-Maintaining**: Updates memory th   rough natural conversation
 
 ## 📊 **System Specifications**
 

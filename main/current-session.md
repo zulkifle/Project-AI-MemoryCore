@@ -8,7 +8,20 @@
 - Details: `projects/active/tg-sequremail.md` (session 51)
 
 ## Previous Active Project
-- Name: **jumio-proxy-integration (v2)** — sessions 50 + 52 (2026-11-26 → 2026-12-02); pilot 1.15 log-only X-Api-Key
+- Name: **jumio-proxy-integration (v2)** — sessions 50 + 52 + 58 (2026-11-26 → 2026-12-09); 1.16 shared table ekyc.ekyc_proxy live on pilot, prod pending
+
+## Session 58 (2026-12-08 -> 12-09) - jumio-proxy prod checks + 1.16 shared eKYC session table + gitops custom move (IN PROGRESS) SAVED
+1. Reviewed the jumio-proxy `.gitlab-ci.yml` (pilot + prod share one file; prod = manual build -> auto release) and gave Zul a simple GitOps flow (CI build -> runner updates trustgate/gitops -> Argo syncs). Moved KASTAM `custom` into `gitops/apps/custom/{pilot,prod}` (Argo apps + CI GITOPS_PATH updated; Zul pushed, release confirmed).
+2. Prod health: 1.15 healthy; X-Api-Key log-only check per tenant: adacash + finwau send correct keys, atx Postman key fixed. Enforce NOT done yet: do it on a quiet morning in both pilot + prod gitops, after a real finwau session and the atx MTSS test (atx MTSS creds were updated in the prod Secret by Zul).
+3. Windows excludes ports 6401-6500 -> ssh -L 6443 fails "bind Permission denied". Use tunnel on 16443 + `--server=https://127.0.0.1:16443` + KUBECONFIG=kubeconfig_KVM7DC.
+4. jumio-proxy 1.16 (commit 80c038b): session log moved to ONE shared table `ekyc.ekyc_proxy` (DB `ekyc`, not MTSS DB) for every eKYC provider: new `provider` column (JUMIO / TRUEIDENTITY), `workflow_id` -> `transaction_id`, `account_id` -> `provider_account_id`. Table name chosen by Zul (short); table COMMENT says external-provider sessions, not tgekyc engine. 21 tests pass.
+5. Pilot rolled out 1.16: Secret db-url -> DB ekyc, rows verified by Zul, old `jumio_session` rows copied across. Prod table `ekyc.ekyc_proxy` already created by Zul.
+
+### Pending / Next
+- Prod (quiet hours, in this order): fill `production\secret.yaml` db-url (DB ekyc via MySQL Router RW port) + user/password -> apply -> press build:jumioproxy on pipeline 80c038b -> push gitops `apps/jumioproxy/prod/deployment.yaml` (SESSION_LOG_* env, local uncommitted). Wrong order = CreateContainerConfigError or failed inserts.
+- Pilot: count check then DROP the old `jumio_session` in the MTSS DB.
+- jumio-proxy `.gitlab-ci.yml` has an uncommitted local edit by Zul (3 comment lines removed) - his call.
+- Then: API-key enforce (morning), atx MTSS verify on next callback, tell atx their postback URL returns 404, finwau postback 403.
 
 ## Session 57 (2026-12-04 → 12-08) — ST3 Ace token issue in a bank's cheque clearing UAT (analysis only) ✅ SAVED
 1. Zul dropped logs + `.MMYR` clearing files + `flow.jpeg` in `Downloads\ST3 Ace Token Issue\` (OCCS → GWC → PayNet → ICCS, all on ST3 Ace tokens). ICCS failed inward verify with 518 (ASN.1 parse error).
