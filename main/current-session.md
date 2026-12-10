@@ -2,12 +2,23 @@
 *Temporary working memory - resets each session, provides recap when AI restarts*
 
 ## Active Project
-- Name: **TG SeQureMail (MyTrustMail)**, session 59 (2026-12-09 → 12-10), #1
-- Context: BRS 1.0.2 (19 Nov 2026) revision list reviewed. FR-322 DNS CNAME + FR-407 TGRA manual identity check built on branch `feature/brs-1.0.2` (2 LOCAL commits, not pushed). Status docx made for Zul.
-- Next: Zul answers: push? CNAME target `domain-verify.msctrustgate.com` OK? fix item III + email limits 1/2/5 in the same branch?
-- Details: `projects/active/tg-sequremail.md` (session 59)
+- Name: **MyTrustID Desktop — GenerateMTIDLicenseWithSSL tool**, session 60 (2026-12-10)
+- Details: `projects/active/mytrustid-desktop.md` (2026-12-10)
 
 ## Previous Active Project
+- Name: **TG SeQureMail (MyTrustMail)**, session 59 (2026-12-09 → 12-10) — merged to master + admin 1.18 pushed; see session 59 below and `projects/active/tg-sequremail.md`
+
+## Session 60 (2026-12-10) - GenerateMTIDLicenseWithSSL made portable ✅ SAVED
+1. Zul asked to make `C:\PROJECTS\MYTRUSTID DESKTOP\SSL MyTrustID\Development\GenerateMTIDLicenseWithSSL` run anywhere as a single .exe, like ImportCertTester.
+2. Root cause it failed elsewhere: temp PFX written to `CurrentDirectory` 3 levels up + ".pfx" (stray `bin.pfx` etc.), errors swallowed. Fixed: in-memory `Util/LicenseBuilder.cs`, error popups, cancel handling, PKCS#1/#8 keys, PEM/DER chain; net6 → net8 self-contained single-file, v1.1.0; `build-portable.bat` → `publish\GenerateMTIDLicenseWithSSL.exe` (72 MB). Encryption untouched.
+3. Verified 10/10 dummy-cert tests + exe run from another folder; Zul generated `wss.txt` with the real cert ✅.
+
+### Pending / Next
+- Zul: load the new `wss.txt` in MyTrustID to confirm the SSL WebSocket works.
+- Ask Zul: delete the 4 old `.pfx` files with SSL private keys (listed in the project file)?
+- Optional: permanent exe name via `<AssemblyName>` (Zul understood renaming the file is fine).
+
+## Older Project
 - Name: **jumio-proxy-integration (v2)** — sessions 50 + 52 + 58 (2026-11-26 → 2026-12-09); 1.16 shared table ekyc.ekyc_proxy live on pilot AND prod (2026-12-09, rows confirmed)
 
 ## Session 59 (2026-12-09 → 12-10) - MyTrustMail BRS 1.0.2: CNAME domain verification + TGRA manual identity check + status doc ✅ SAVED
