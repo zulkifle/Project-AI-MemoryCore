@@ -20,6 +20,7 @@
 
 ### Pending / Next
 - DONE 2026-12-10: branch pushed to GitLab (`origin/feature/brs-1.0.2`, no MR yet; a feature-branch push builds nothing). CNAME target `domain-verify.msctrustgate.com` approved by Zul (BRS names no target). Suggested to Zul: ask Trustgate DNS team to create that name too (optional).
+- DONE 2026-12-10: merged to master (fast-forward, no MR, Zul is maintainer) + `1511893` admin 1.18 (key-api stays 1.14, only admin changed). 122 admin tests pass. Pushed `83ad38d..1511893` → CI rebuilds + restarts pilot; V22 runs on pilot start. Check the pipeline + pilot Identity Reviews page.
 - Zul: fix III (admin org form `emailDomain required=false`) + individual email limits (system 2/5/10 vs BRS 1/2/5) in the same branch?
 - Confirm per-package feature gating with Fakrul / BRS team (BRS: domain validation, multiple domains, user groups, security policy, SSO = Business Enterprise only; system doesn't gate today). Prices still indicative.
 - Gaps still real even though VII/XII are N/A in the doc: User Groups (A2) not built; Outlook add-in has no classification picker. Also missing: recipient limits per classification (FR-527), renaming classification names (VI).
