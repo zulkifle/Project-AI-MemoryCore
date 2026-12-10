@@ -10,6 +10,10 @@
 - [ ] **TradeVault — integrate Moomoo API / OpenD** — next feature: connect TradeVault to Moomoo's OpenD gateway for live/broker data
   - Added: 2026-08-24
   - See `projects/active/tradevault.md`
+- [ ] **MyTrustMail — send encrypted email to a group address (e.g. `sales@msctrustgate.com`)** — Fakrul reminded Zul to implement it
+  - Added: 2026-12-09 | Status: ON HOLD. Zul wants to read the latest BRS from the BRS team first, because some features may change
+  - Checked 2026-12-09: not built. No group / distribution-list code in `seqremail`. Probably overlaps with Q4 **A2 User Groups** (parked, BRS scope). Today a group address is treated like one person: one recipient with one key, so group members can't decrypt it with their own accounts
+  - See `projects/active/tg-sequremail.md`
 
 ## Done
 *(move items here with completion date once studied/completed)*

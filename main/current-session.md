@@ -2,13 +2,27 @@
 *Temporary working memory - resets each session, provides recap when AI restarts*
 
 ## Active Project
-- Name: **TG SeQureMail (MyTrustMail)** — session 51 (2026-11-30 → 12-03), #1
-- Context: HSM key custody on `feature/hsm-key-management` (5 local commits, not pushed): spec approved, A1 (V28 + admin label) + A2 (KeyCustody router) done, key-api 85/85
-- Next: Zul picks the CSR proof-of-possession option (A recommended) → A3 call sites
-- Details: `projects/active/tg-sequremail.md` (session 51)
+- Name: **TG SeQureMail (MyTrustMail)**, session 59 (2026-12-09 → 12-10), #1
+- Context: BRS 1.0.2 (19 Nov 2026) revision list reviewed. FR-322 DNS CNAME + FR-407 TGRA manual identity check built on branch `feature/brs-1.0.2` (2 LOCAL commits, not pushed). Status docx made for Zul.
+- Next: Zul answers: push? CNAME target `domain-verify.msctrustgate.com` OK? fix item III + email limits 1/2/5 in the same branch?
+- Details: `projects/active/tg-sequremail.md` (session 59)
 
 ## Previous Active Project
 - Name: **jumio-proxy-integration (v2)** — sessions 50 + 52 + 58 (2026-11-26 → 2026-12-09); 1.16 shared table ekyc.ekyc_proxy live on pilot AND prod (2026-12-09, rows confirmed)
+
+## Session 59 (2026-12-09 → 12-10) - MyTrustMail BRS 1.0.2: CNAME domain verification + TGRA manual identity check + status doc ✅ SAVED
+1. Fakrul's request "send encrypted email to a group address (e.g. sales@msctrustgate.com)" added to the to-do list, ON HOLD. Not built and not in BRS 1.0.2 (overlaps with Q4 A2 User Groups).
+2. Reviewed BRS 1.0.2 revision list (pages 3-4, items I-XIII). Zul: build I and II (compliance confirmed II is required).
+3. Branch `feature/brs-1.0.2` from origin/master `83ad38d`, NOT pushed:
+   - `886bcbe` FR-322: Verify accepts TXT or CNAME `mtm-<token>.<domain>` → `domain-verify.msctrustgate.com` (config `DOMAIN_VALIDATION_CNAME_TARGET`). +6 tests.
+   - `2ec370e` FR-407: admin V22 (`identity_review_requests` + `identity_review_documents`, LONGBLOB). User uploads MyKad front/back + selfie only after the automatic MyTrustID/MyDigital ID check fails; interim platform-admin screen `/admin/identity-reviews` approves/rejects (doc views audit-logged); approve binds name + IC, then auto-enrol + cert issue. TGRA is an existing system: integration later (`decision_channel` ADMIN_INTERIM / TGRA). 17 + 5 tests. Booted on port 8082 against the local DB: V22 applied, Hibernate validate OK.
+4. Status doc for the BRS team: `OneDrive\Desktop\Perubahan BRS 1.0.2 (Final v2).docx` (English, easy wording). Zul's rule: rows that are BRS document-only changes (mock-ups, roadmap table) get just **N/A**, no description (VII, VIII/IX/XII, XIII). Status: I, II DONE; III, IV/X/XI, V, VI PARTLY DONE.
+
+### Pending / Next
+- Zul: push `feature/brs-1.0.2`? CNAME target name OK? fix III (admin org form `emailDomain required=false`) + individual email limits (system 2/5/10 vs BRS 1/2/5) in the same branch?
+- Confirm per-package feature gating with Fakrul / BRS team (BRS: domain validation, multiple domains, user groups, security policy, SSO = Business Enterprise only; system doesn't gate today). Prices still indicative.
+- Gaps still real even though VII/XII are N/A in the doc: User Groups (A2) not built; Outlook add-in has no classification picker. Also missing: recipient limits per classification (FR-527), renaming classification names (VI).
+- Zul's combined test: browser E2E of the manual identity flow (OIDC login + admin); CNAME with a real domain.
 
 ## Session 58 (2026-12-08 -> 12-09) - jumio-proxy prod checks + 1.16 shared eKYC session table + gitops custom move (IN PROGRESS) SAVED
 1. Reviewed the jumio-proxy `.gitlab-ci.yml` (pilot + prod share one file; prod = manual build -> auto release) and gave Zul a simple GitOps flow (CI build -> runner updates trustgate/gitops -> Argo syncs). Moved KASTAM `custom` into `gitops/apps/custom/{pilot,prod}` (Argo apps + CI GITOPS_PATH updated; Zul pushed, release confirmed).
