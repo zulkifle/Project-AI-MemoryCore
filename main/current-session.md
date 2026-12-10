@@ -19,7 +19,8 @@
 4. Status doc for the BRS team: `OneDrive\Desktop\Perubahan BRS 1.0.2 (Final v2).docx` (English, easy wording). Zul's rule: rows that are BRS document-only changes (mock-ups, roadmap table) get just **N/A**, no description (VII, VIII/IX/XII, XIII). Status: I, II DONE; III, IV/X/XI, V, VI PARTLY DONE.
 
 ### Pending / Next
-- Zul: push `feature/brs-1.0.2`? CNAME target name OK? fix III (admin org form `emailDomain required=false`) + individual email limits (system 2/5/10 vs BRS 1/2/5) in the same branch?
+- DONE 2026-12-10: branch pushed to GitLab (`origin/feature/brs-1.0.2`, no MR yet; a feature-branch push builds nothing). CNAME target `domain-verify.msctrustgate.com` approved by Zul (BRS names no target). Suggested to Zul: ask Trustgate DNS team to create that name too (optional).
+- Zul: fix III (admin org form `emailDomain required=false`) + individual email limits (system 2/5/10 vs BRS 1/2/5) in the same branch?
 - Confirm per-package feature gating with Fakrul / BRS team (BRS: domain validation, multiple domains, user groups, security policy, SSO = Business Enterprise only; system doesn't gate today). Prices still indicative.
 - Gaps still real even though VII/XII are N/A in the doc: User Groups (A2) not built; Outlook add-in has no classification picker. Also missing: recipient limits per classification (FR-527), renaming classification names (VI).
 - Zul's combined test: browser E2E of the manual identity flow (OIDC login + admin); CNAME with a real domain.
