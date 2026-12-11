@@ -12,7 +12,7 @@
 1. Zul: a second eKYC vendor, TrueIdentity (TrueStack), same proxy idea as Jumio, same `ekyc.ekyc_proxy` table. Brainstormed + spec written (`docs/specs/2026-12-10-trueidentity-proxy-design.md`).
 2. Built 1.00: copied proven parts of jumio-proxy, new TrueIdentity client, signed webhook, async MTSS push + postback with retries. 60 tests green, jar smoke test OK. Pushed to GitLab `trustgate/trueidentity-proxy` (`3bb89a6`); Zul set master default + protected, deleted `main`.
 3. `ARGOCD_AUTH_TOKEN` is an INSTANCE variable (Admin area), so it is not listed under a project's inherited group variables - nothing to add for a new project.
-4. gitops pilot/prod manifests + Argo apps committed locally (`b9d1b32`, not pushed, not in kustomization yet). Secret template + nginx conf in `docker	rueidentity-proxy\pilot\`.
+4. gitops pilot/prod manifests + Argo apps committed locally (`b9d1b32`, not pushed, not in kustomization yet). Secret template + nginx conf in `docker/trueidentity-proxy/pilot/`.
 
 ### Pending / Next
 - Zul: fill + apply pilot Secret, copy docker-registry-secret, nginx. Then "go" -> Jessy pushes gitops + adds pilot Argo app -> Zul retries release -> real test.
