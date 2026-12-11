@@ -2,11 +2,21 @@
 *Temporary working memory - resets each session, provides recap when AI restarts*
 
 ## Active Project
-- Name: **MyTrustID Desktop — GenerateMTIDLicenseWithSSL tool**, session 60 (2026-12-10)
-- Details: `projects/active/mytrustid-desktop.md` (2026-12-10)
+- Name: **trueidentity-proxy** (TrueStack TrueIdentity eKYC proxy), session 61 (2026-12-10 -> 12-12)
+- Details: `projects/active/trueidentity-proxy.md`
 
 ## Previous Active Project
-- Name: **TG SeQureMail (MyTrustMail)**, session 59 (2026-12-09 → 12-10) — merged to master + admin 1.18 pushed; see session 59 below and `projects/active/tg-sequremail.md`
+- Name: **MyTrustID Desktop — GenerateMTIDLicenseWithSSL tool**, session 60 (2026-12-10) — see `projects/active/mytrustid-desktop.md`
+
+## Session 61 (2026-12-10 -> 12-12) - trueidentity-proxy designed, built (1.00) and pushed ✅ SAVED
+1. Zul: a second eKYC vendor, TrueIdentity (TrueStack), same proxy idea as Jumio, same `ekyc.ekyc_proxy` table. Brainstormed + spec written (`docs/specs/2026-12-10-trueidentity-proxy-design.md`).
+2. Built 1.00: copied proven parts of jumio-proxy, new TrueIdentity client, signed webhook, async MTSS push + postback with retries. 60 tests green, jar smoke test OK. Pushed to GitLab `trustgate/trueidentity-proxy` (`3bb89a6`); Zul set master default + protected, deleted `main`.
+3. `ARGOCD_AUTH_TOKEN` is an INSTANCE variable (Admin area), so it is not listed under a project's inherited group variables - nothing to add for a new project.
+4. gitops pilot/prod manifests + Argo apps committed locally (`b9d1b32`, not pushed, not in kustomization yet). Secret template + nginx conf in `docker	rueidentity-proxy\pilot\`.
+
+### Pending / Next
+- Zul: fill + apply pilot Secret, copy docker-registry-secret, nginx. Then "go" -> Jessy pushes gitops + adds pilot Argo app -> Zul retries release -> real test.
+- jumio-proxy: `CALLBACK_RETRY_*` env never read (offered fix); stale prod ConfigMap files in the docker folder still hold credentials - delete them (already on the Jumio reminder list).
 
 ## Session 60 (2026-12-10) - GenerateMTIDLicenseWithSSL made portable ✅ SAVED
 1. Zul asked to make `C:\PROJECTS\MYTRUSTID DESKTOP\SSL MyTrustID\Development\GenerateMTIDLicenseWithSSL` run anywhere as a single .exe, like ImportCertTester.
