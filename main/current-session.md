@@ -2,11 +2,20 @@
 *Temporary working memory - resets each session, provides recap when AI restarts*
 
 ## Active Project
-- Name: **trueidentity-proxy** (TrueStack TrueIdentity eKYC proxy), session 61 (2026-12-10 -> 12-12)
-- Details: `projects/active/trueidentity-proxy.md`
+- Name: **MyTrustID Desktop — eCourt build 1.3.5 installer**, session 62 (2026-12-12)
+- Details: `projects/active/mytrustid-desktop.md`
 
 ## Previous Active Project
-- Name: **MyTrustID Desktop — GenerateMTIDLicenseWithSSL tool**, session 60 (2026-12-10) — see `projects/active/mytrustid-desktop.md`
+- Name: **trueidentity-proxy** (TrueStack TrueIdentity eKYC proxy), session 61 (2026-12-10 -> 12-12) — see `projects/active/trueidentity-proxy.md`
+
+## Session 62 (2026-12-12) - eCourt MyTrustID 1.3.5: crash after upgrade fixed ✅ SAVED
+1. Zul: 1.3.5 installer (`C:\PROJECTS\ECOURT\Release\Windows\1.3.5\MyTrustID.EXE`) installs, but the app does not run; 1.3.4 works. Signatures were Valid (not a signing issue).
+2. Event Log: `MyTrustIDv1.exe` crashed with FileLoadException (Caliburn). The crashing exe was the OLD 1.3.4 exe. Cause: bat's `wmic` uninstall is missing on Win11 + exe AssemblyFileVersion stuck at 1.0.0.0, so the MSI upgrade kept the old exe next to the new DLLs. Zul's hash test confirmed it.
+3. Fix: `AssemblyInfo.cs` -> 1.3.5.0; bat wmic -> PowerShell `Win32_Product` uninstall (backups `*.bak-20261212`). Zul rebuilt + re-signed; upgrade 1.3.4 -> 1.3.5 verified (new exe hash, 1.3.5.0, app running).
+
+### Pending / Next
+- Offered: replace the `Win32_Product` uninstall (slow, re-checks every MSI, ~50 s) with registry Uninstall-key lookup + `msiexec /x {GUID} /qn` -> needs IExpress + EXE re-sign.
+- Every next release: bump `AssemblyInfo.cs` versions with the MSI ProductVersion.
 
 ## Session 61 (2026-12-10 -> 12-12) - trueidentity-proxy designed, built (1.00) and pushed ✅ SAVED
 1. Zul: a second eKYC vendor, TrueIdentity (TrueStack), same proxy idea as Jumio, same `ekyc.ekyc_proxy` table. Brainstormed + spec written (`docs/specs/2026-12-10-trueidentity-proxy-design.md`).

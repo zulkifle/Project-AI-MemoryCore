@@ -9,7 +9,7 @@
 - **Release status**: latest published release = **v1.3.2** (helpdesk, 2026-07-28). **v1.3.3 is NOT published/released yet** (confirmed by Zul 2026-10-30). It's a local/test build only.
 - **Status**: Active — reactivated 2026-10-29 for NPRA `AUT100` apostrophe name mismatch (BPFK user `'AIN MUNIRAH BINTI AHMAD`). RSA-keygen crash on the one failing PC is still parked.
 - **Due Date**: TBD
-- **Duration**: ~25 hours
+- **Duration**: ~26.5 hours
 
 ## Solution Structure
 | Project | Purpose | Path |
@@ -25,6 +25,7 @@
 - Desktop installer via VS installer project
 
 ## Current Status
+- **Latest (2026-12-12, Session 62)**: eCourt build 1.3.5 upgrade crash fixed (exe version stuck at 1.0.0.0 + wmic missing in bat), upgrade 1.3.4 -> 1.3.5 verified. Open: lighter uninstall step in bat (registry + `msiexec /x`) if Zul wants it.
 - **Last Session**: 2026-11-11 (Session 25) — ECC pickup on ST3Ace fixed in `CertificateRequest.cs`, commit **`261ef35`** on new branch **`fix/ecc-csr-pickup-st3ace`** (branched from `fix/rsa-keygen-crash-handling` @ `6b757b2`), **pushed** to origin. Zul tested a real ECC pickup on ST3Ace: works. `6b757b2` is now on origin via this branch, but `origin/fix/rsa-keygen-crash-handling` is still 1 behind local. MR not raised yet. `CertificateRequest.cs` is identical on master, so the fix can be cherry-picked there alone.
 - **Session 24**: 2026-10-29 — NPRA `AUT100` still failing for `'AIN MUNIRAH BINTI AHMAD` even with the 2026-10-27 apostrophe fix (`483449a`). `NormalizeName()` in `AuthServiceNpra.cs` now keeps letters + digits only (FormKD, modifier letters Lm excluded), and a mismatch logs code points per symbol. Built x64 Debug OK; **uncommitted** on `fix/rsa-keygen-crash-handling`. The log Zul pasted came from another PC still running the old exe (none of the new log lines, and the 16:44:53 entries are not in this machine's log).
 - **Next Steps**:
@@ -70,6 +71,15 @@
 - **`pkcs11-logger` set up for deeper diagnosis, but produced nothing on first attempt**: found a bundled copy already in `C:\repos\Pkcs11Admin-0.6.0\src\lib\pkcs11-logger\pkcs11-logger-x64.dll`, verified genuinely x64 via PE header. Instructed Dejul to set `PKCS11_LOGGER_LIBRARY_PATH`/`PKCS11_LOGGER_LOG_FILE_PATH` env vars and repoint the deployed config's `MyTrustID` key at the logger DLL. Result: "no error or file generated" — the logger apparently never engaged at all. Not yet diagnosed (see Next Steps #1) — candidates: wrong machine tested, `setx` env vars not yet live (needs reboot/relog), or the deployed `.exe.config` wasn't the one edited.
 
 ## Session History (Last 5)
+
+### 2026-12-12 - eCourt 1.3.5: app crashed after upgrade (old exe kept) - fixed + verified
+- **Symptom**: eCourt installer 1.3.5 (`C:\PROJECTS\ECOURT\Release\Windows\1.3.5\MyTrustID.EXE`, IExpress + `mytrustid.bat` + `MyTrustIDesktop.msi`) installed OK but `MyTrustIDv1.exe` crashed on start: `FileLoadException` in Caliburn `AssemblySource` / `XamlParseException` in `App.InitializeComponent`. 1.3.4 ran fine. Code signing was not the cause (EXE + MSI signatures Valid).
+- **Root cause** (PE timestamp of the crashing exe = 1.3.4 exe `0x87ca14b5`; Zul's hash test 1.3.4 -> 1.3.5 kept hash `778b6604...`): (1) `mytrustid.bat` uninstalled the old version with `wmic product ... call uninstall`, and wmic is gone on Windows 11 (build 26300), so it failed silently; (2) the vdproj major upgrade runs RemoveExistingProducts (6550) after InstallFiles (4000), so file-version rules apply, and `MyTrustIDv1.exe` was AssemblyFileVersion 1.0.0.0 in every release -> not replaced. Old exe + new DLLs (Newtonsoft 13, log4net 3.6, BouncyCastle 2, many new `System.*` facades) = crash. Renaming the MSI is harmless (MSI identity = ProductCode/UpgradeCode).
+- **Fix**: `C:\repos\MyTrustIDv1_eCourt_Branch_MinNET_1.2.0\MyTrustIDv1\Properties\AssemblyInfo.cs` AssemblyVersion + AssemblyFileVersion 1.0.0.0 -> **1.3.5.0**; `mytrustid.bat` (1.3.5 release folder) line 73 wmic -> `powershell ... Get-CimInstance -ClassName Win32_Product -Filter 'Name=''MyTrustID''' | Invoke-CimMethod -MethodName Uninstall`. CRLF kept; backups `*.bak-20261212` next to both files. Zul rebuilt, re-signed, re-made IExpress.
+- **Verified**: upgrade 1.3.4 -> 1.3.5 at 17:07: bat removed 1.3.4, installed 1.3.5, exe hash `b8f6768f...`, FileVersion 1.3.5.0, app running, no crash.
+- **Caveat / offered**: `Win32_Product` makes Windows Installer re-check every MSI product (~560 "reconfigured" events, ~50 s). Lighter option offered: find ProductCode in the registry Uninstall keys + `msiexec /x {GUID} /qn`. Also: rebuilding with the same ProductVersion keeps the same ProductCode, so running it over the same version only "reconfigures" (no file copy) - test upgrades from 1.3.4.
+- **Rule for next releases**: bump `AssemblyInfo.cs` versions every release, same as the MSI `ProductVersion`.
+- **Time Spent**: ~1.5 hours
 
 ### 2026-12-10 - GenerateMTIDLicenseWithSSL made portable (v1.1.0)
 - **Tool**: `C:\PROJECTS\MYTRUSTID DESKTOP\SSL MyTrustID\Development\GenerateMTIDLicenseWithSSL` (WPF + Caliburn.Micro, not a git repo). Takes server cert + private key + intermediate cert + PFX password → PFX → Base64 → encrypted `wss.txt` (+ `wss.txt.p12`) that MyTrustID uses for the SSL WebSocket.
@@ -162,4 +172,4 @@ Earlier sessions (2026-03-31 to 2026-04-21): Project registered. Full solution e
 - **SafeNet Token installer**: `C:\PROJECTS\MYTRUSTID DESKTOP\Token\Safenet\Installation` — install this before signing EXE/MSI with real code signing cert
 
 ---
-**Last Updated**: 2026-11-12 (Session 26) | **Position**: #1/8 Active
+**Last Updated**: 2026-12-12 (Session 62) | **Position**: #1/10 Active
