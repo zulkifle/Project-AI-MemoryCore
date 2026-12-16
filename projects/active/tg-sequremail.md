@@ -12,7 +12,8 @@
 - **Due Date**: TBD
 
 ## Current Status
-- **Last Accessed**: 2026-12-12 (session 59 cont., HSM C1/C2 + CO challenge), position #1
+- **Last Accessed**: 2026-12-15 (session 63, project resumed from position #3), position #1
+- **Session 63 (2026-12-15)** — Project resumed from position #3. Repo check: on `feature/hsm-key-management` `955dbe8`, clean, ahead 5 of origin (A1/A2 up to `047c299` are on origin; spec V1/SKS + C1/C2 + `955dbe8` local only), 10 commits not in master (still needs rebase onto `1511893`). `luna-it-report.txt` still dated 12-10 18:00 → LunaCustodyIT NOT re-run yet (CO challenge change pending). master = origin/master = `1511893` (admin 1.18); `feature/brs-1.0.2` = origin, merged.
 - **Session 59 (2026-12-09 → 12-10): BRS 1.0.2 revision list. FR-322 CNAME + FR-407 TGRA manual identity built on `feature/brs-1.0.2` (2 LOCAL commits, NOT pushed, from origin/master `83ad38d`; `feature/hsm-key-management` untouched)**
   - BRS file: `C:\PROJECTS\SEQURE MAIL\Documentation\Others\BRS\BRS_MyTrustMail_V1.0.2.pdf` (rev 1.0.2, 19 Nov 2026, items I-XIII on pages 3-4).
   - **`886bcbe` FR-322**: `CompanyDomainServiceImpl.verify()` tries TXT then CNAME. Name `mtm-<token>.<domain>` (`CompanyDomain.getCnameHost()`), target `mytrustmail.domain-validation.cname-target` = `${DOMAIN_VALIDATION_CNAME_TARGET:domain-verify.msctrustgate.com}` (the DNS name itself does not need to exist; only the CNAME value is compared). DoH dns.google type 5, trailing dot stripped. Company page shows Option 1 TXT / Option 2 CNAME. Spec section added to `docs/specs/2026-10-05-multiple-email-domains-design.md`.

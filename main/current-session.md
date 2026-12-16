@@ -2,11 +2,21 @@
 *Temporary working memory - resets each session, provides recap when AI restarts*
 
 ## Active Project
-- Name: **MyTrustID Desktop — eCourt build 1.3.5 installer**, session 62 (2026-12-12)
-- Details: `projects/active/mytrustid-desktop.md`
+- Name: **TG SeQureMail / MyTrustMail**, session 63 — resumed 2026-12-15 (last worked 2026-12-12)
+- Details: `projects/active/tg-sequremail.md`
+- Context: Gmail/Outlook encrypted email (Chrome/Firefox extension + key-api + admin). Recent: BRS 1.0.2 FR-322/FR-407 live as admin 1.18 on pilot; HSM custody C1/C2 built, LunaCustodyIT blocked on CO challenge change.
 
 ## Previous Active Project
-- Name: **trueidentity-proxy** (TrueStack TrueIdentity eKYC proxy), session 61 (2026-12-10 -> 12-12) — see `projects/active/trueidentity-proxy.md`
+- Name: **MyTrustID Desktop — eCourt build 1.3.5 installer**, session 62 (2026-12-12) — see `projects/active/mytrustid-desktop.md`
+
+## Session 64 (2026-12-15 -> 12-16) - MyTrustID Desktop: deployment + auto-update modernization brainstorm ✅ SAVED (decision only)
+1. Zul wants to replace the manual release (vdproj -> IExpress + `mytrustid.bat` -> token signing -> public URL) and the admin-only auto-update. wss.txt is out of scope (Zul: works, no user complaints).
+2. Found: eCourt `app.manifest` is `asInvoker`; admin is forced only by `AutoUpdate.cs` (lines 48, 119) because the update writes into Program Files and runs per-machine msiexec. Users are mixed (own PC with admin + IT-managed without admin).
+3. **Zul chose approach A**: WiX MSI with MajorUpgrade (no bat/IExpress) + automated release pipeline (Phase 1), then a SYSTEM update service + signed JSON manifest (Phase 2). Rejected: Velopack (per-user, AppLocker), MSIX (sandbox vs PKCS#11).
+
+### Pending / Next
+- Resume the brainstorming skill at "present design": pipeline (where to sign with the SafeNet token), WiX layout + migration from vdproj installs, update service, manifest + verification, rollback, testing. Then write the spec in `docs/specs/` and get Zul's review. No code before approval.
+- Zul is creating a backup before we continue.
 
 ## Session 62 (2026-12-12) - eCourt MyTrustID 1.3.5: crash after upgrade fixed ✅ SAVED
 1. Zul: 1.3.5 installer (`C:\PROJECTS\ECOURT\Release\Windows\1.3.5\MyTrustID.EXE`) installs, but the app does not run; 1.3.4 works. Signatures were Valid (not a signing issue).

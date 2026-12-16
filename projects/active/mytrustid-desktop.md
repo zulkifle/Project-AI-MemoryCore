@@ -9,7 +9,7 @@
 - **Release status**: latest published release = **v1.3.2** (helpdesk, 2026-07-28). **v1.3.3 is NOT published/released yet** (confirmed by Zul 2026-10-30). It's a local/test build only.
 - **Status**: Active — reactivated 2026-10-29 for NPRA `AUT100` apostrophe name mismatch (BPFK user `'AIN MUNIRAH BINTI AHMAD`). RSA-keygen crash on the one failing PC is still parked.
 - **Due Date**: TBD
-- **Duration**: ~26.5 hours
+- **Duration**: ~27.5 hours
 
 ## Solution Structure
 | Project | Purpose | Path |
@@ -25,7 +25,8 @@
 - Desktop installer via VS installer project
 
 ## Current Status
-- **Latest (2026-12-12, Session 62)**: eCourt build 1.3.5 upgrade crash fixed (exe version stuck at 1.0.0.0 + wmic missing in bat), upgrade 1.3.4 -> 1.3.5 verified. Open: lighter uninstall step in bat (registry + `msiexec /x`) if Zul wants it.
+- **Latest (2026-12-16, Session 64)**: deployment + auto-update modernization brainstorm. Zul chose **approach A** (WiX MSI + SYSTEM update service + automated release pipeline). Design not presented yet, no code. Resume the brainstorm at the design sections.
+- **Previous (2026-12-12, Session 62)**: eCourt build 1.3.5 upgrade crash fixed (exe version stuck at 1.0.0.0 + wmic missing in bat), upgrade 1.3.4 -> 1.3.5 verified. Open: lighter uninstall step in bat (registry + `msiexec /x`) if Zul wants it.
 - **Last Session**: 2026-11-11 (Session 25) — ECC pickup on ST3Ace fixed in `CertificateRequest.cs`, commit **`261ef35`** on new branch **`fix/ecc-csr-pickup-st3ace`** (branched from `fix/rsa-keygen-crash-handling` @ `6b757b2`), **pushed** to origin. Zul tested a real ECC pickup on ST3Ace: works. `6b757b2` is now on origin via this branch, but `origin/fix/rsa-keygen-crash-handling` is still 1 behind local. MR not raised yet. `CertificateRequest.cs` is identical on master, so the fix can be cherry-picked there alone.
 - **Session 24**: 2026-10-29 — NPRA `AUT100` still failing for `'AIN MUNIRAH BINTI AHMAD` even with the 2026-10-27 apostrophe fix (`483449a`). `NormalizeName()` in `AuthServiceNpra.cs` now keeps letters + digits only (FormKD, modifier letters Lm excluded), and a mismatch logs code points per symbol. Built x64 Debug OK; **uncommitted** on `fix/rsa-keygen-crash-handling`. The log Zul pasted came from another PC still running the old exe (none of the new log lines, and the 16:44:53 entries are not in this machine's log).
 - **Next Steps**:
@@ -71,6 +72,15 @@
 - **`pkcs11-logger` set up for deeper diagnosis, but produced nothing on first attempt**: found a bundled copy already in `C:\repos\Pkcs11Admin-0.6.0\src\lib\pkcs11-logger\pkcs11-logger-x64.dll`, verified genuinely x64 via PE header. Instructed Dejul to set `PKCS11_LOGGER_LIBRARY_PATH`/`PKCS11_LOGGER_LOG_FILE_PATH` env vars and repoint the deployed config's `MyTrustID` key at the logger DLL. Result: "no error or file generated" — the logger apparently never engaged at all. Not yet diagnosed (see Next Steps #1) — candidates: wrong machine tested, `setx` env vars not yet live (needs reboot/relog), or the deployed `.exe.config` wasn't the one edited.
 
 ## Session History (Last 5)
+
+### 2026-12-15 -> 12-16 - Deployment + auto-update modernization: brainstorm, approach A chosen (no design/code yet)
+- **Zul's ask**: release is fully manual (bump version -> build vdproj -> rename MSI -> IExpress + `mytrustid.bat` -> sign with SafeNet token -> upload to public URL -> update the SOAP version checker). Installs are inconsistent (old exe kept, some need restart, some fail on Windows issues). Wants modern tech that fits the current environment. **wss.txt is OUT of scope** (Zul: no user reported issues, it is needed for the localhost wss/https WebSocket; don't discuss it).
+- **Findings (eCourt branch)**: `app.manifest` is already `asInvoker`; admin is forced only by `Helper/AutoUpdate.cs` lines 48 + 119 (`IsInRole(Administrator)` -> "run as Administrator" message), because the update writes `wss.txt` into the app folder under Program Files (`Directory.GetCurrentDirectory()`) and runs a per-machine `msiexec`. Port 443 uses a plain `TcpListener` (no admin needed). So admin is needed for updating, not for running.
+- **Users**: mixed - some own their PC (admin), some are IT-managed (no admin).
+- **Approaches compared**: A = WiX MSI + Windows update service (runs as SYSTEM, like Chrome/Edge); B = Velopack per-user (%LocalAppData%, blocked by AppLocker on locked PCs, per-user installs); C = MSIX + App Installer (sandbox risk for PKCS#11 drivers, biggest change).
+- **Decision (Zul, 2026-12-16)**: **approach A**. Phase 1 = WiX MSI (`MajorUpgrade` removes the old version before installing -> no bat, no IExpress) + automated release pipeline (one version source, e.g. git tag -> build -> sign -> publish). Phase 2 = update service + signed JSON manifest (hash/signature check before install) -> no admin prompt, silent update. First install still needs admin once (IT).
+- **Next**: continue brainstorming -> present the design section by section (pipeline incl. SafeNet token signing on CI or a local one-command script, WiX layout, service, manifest, rollback, migration from vdproj installs) -> spec `docs/specs/2026-12-XX-mytrustid-deployment-modernization-design.md` -> Zul reviews. No code before approval. Zul is making a backup first.
+- **Time Spent**: ~1 hour
 
 ### 2026-12-12 - eCourt 1.3.5: app crashed after upgrade (old exe kept) - fixed + verified
 - **Symptom**: eCourt installer 1.3.5 (`C:\PROJECTS\ECOURT\Release\Windows\1.3.5\MyTrustID.EXE`, IExpress + `mytrustid.bat` + `MyTrustIDesktop.msi`) installed OK but `MyTrustIDv1.exe` crashed on start: `FileLoadException` in Caliburn `AssemblySource` / `XamlParseException` in `App.InitializeComponent`. 1.3.4 ran fine. Code signing was not the cause (EXE + MSI signatures Valid).
