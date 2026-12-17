@@ -2,12 +2,13 @@
 *Temporary working memory - resets each session, provides recap when AI restarts*
 
 ## Active Project
-- Name: **MTSS GitOps** (MTSS prod -> GitLab CI + Nexus + Argo CD), session 65 — created 2026-12-16
-- Details: `projects/active/mtss-gitops.md`
-- Context: MTSS has no source repo (44 prebuilt WARs). App folder stays in trustgate/docker, deployment yaml moved to trustgate/gitops, image to Nexus, no SonarQube (Fakrul's rules).
+- Name: **TG SeQureMail / MyTrustMail**, session 64 (2026-12-16 -> 12-17) - saved 2026-12-17
+- Details: `projects/active/tg-sequremail.md`
+- Context: mail groups merged + pushed (`816b771`); BRS 1.0.2 code rows on `feature/brs-1.0.2-code` (Row 1 done `6bd70c8`, Row 5 uncommitted, test on hold); HSM real run in worktree `seqremail-hsm`: FIPS partition -> raw ECDH refused, suite S2 (NIST KDF = SHA-256(1||Z)) proposed, awaiting Zul's approval.
 
 ## Previous Active Project
-- Name: **TG SeQureMail / MyTrustMail**, session 63 (2026-12-15) — see `projects/active/tg-sequremail.md`
+- Name: **trueidentity-proxy**, session 66 (2026-12-17) - see `projects/active/trueidentity-proxy.md`
+- Before that: **MTSS GitOps**, session 65 (2026-12-16) - push ON HOLD
 
 ## Session 65 (2026-12-16 -> 12-17) - MTSS prod to GitOps prepared, push ON HOLD ✅ SAVED
 1. Zul asked for Argo CD style (like ecourt/einvoice) for `docker/mtss/prod`. Checked pkiws as reference: only its compiled WAR travels as a 1-week job artifact; its prebuilt WARs are committed in git. MTSS has nothing to compile, so its WARs go in git; Fakrul said "boleh try" with 138 MB.
