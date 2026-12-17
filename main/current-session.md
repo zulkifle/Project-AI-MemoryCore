@@ -2,12 +2,23 @@
 *Temporary working memory - resets each session, provides recap when AI restarts*
 
 ## Active Project
-- Name: **TG SeQureMail / MyTrustMail**, session 63 — resumed 2026-12-15 (last worked 2026-12-12)
-- Details: `projects/active/tg-sequremail.md`
-- Context: Gmail/Outlook encrypted email (Chrome/Firefox extension + key-api + admin). Recent: BRS 1.0.2 FR-322/FR-407 live as admin 1.18 on pilot; HSM custody C1/C2 built, LunaCustodyIT blocked on CO challenge change.
+- Name: **MTSS GitOps** (MTSS prod -> GitLab CI + Nexus + Argo CD), session 65 — created 2026-12-16
+- Details: `projects/active/mtss-gitops.md`
+- Context: MTSS has no source repo (44 prebuilt WARs). App folder stays in trustgate/docker, deployment yaml moved to trustgate/gitops, image to Nexus, no SonarQube (Fakrul's rules).
 
 ## Previous Active Project
-- Name: **MyTrustID Desktop — eCourt build 1.3.5 installer**, session 62 (2026-12-12) — see `projects/active/mytrustid-desktop.md`
+- Name: **TG SeQureMail / MyTrustMail**, session 63 (2026-12-15) — see `projects/active/tg-sequremail.md`
+
+## Session 65 (2026-12-16 -> 12-17) - MTSS prod to GitOps prepared, push ON HOLD ✅ SAVED
+1. Zul asked for Argo CD style (like ecourt/einvoice) for `docker/mtss/prod`. Checked pkiws as reference: only its compiled WAR travels as a 1-week job artifact; its prebuilt WARs are committed in git. MTSS has nothing to compile, so its WARs go in git; Fakrul said "boleh try" with 138 MB.
+2. docker repo `37afffa` (local): `.gitignore` whitelist (only `deployments/*.war`, no `.bkp`), root `.gitlab-ci.yml` (`build:mtss:prod` on `changes:` -> Nexus DC + DR; manual `release:mtss:prod` -> gitops + Argo CD wait), VERSION 1.3, `deployment-prod.yaml` moved to gitops.
+3. gitops `33cbbbd` (adopt live; `kubectl diff` exit 0) + `ad70bd3` (imagePullSecrets); trueidentityproxy commit now on top as `eebbc7a`. `docker build` of the committed tree verified. New skill `trustgate-docker-repo-cicd` Lv.1.
+4. Zul: never change the pkiws repo. Zul: HOLD - do not push yet.
+
+### Pending / Next
+- Hand-over order (Zul): registry secret into ns `mtss` -> push gitops `33cbbbd` alone -> Healthy -> push `ad70bd3` (rolling restart, same image) -> push docker repo -> WAR md5 compare (live pod vs git) -> press play on release in a low-traffic window. Rollback = `git revert` the gitops release commit.
+- Ask Fakrul: `NEXUS_REGISTRY_DR` for the docker repo, docker repo `master` protected?, mtss on the DR cluster, plaintext registry Secret in pkiws gitops folder.
+- After the first real release: skill `trustgate-docker-repo-cicd` -> Lv.2.
 
 ## Session 64 (2026-12-15 -> 12-16) - MyTrustID Desktop: deployment + auto-update modernization brainstorm ✅ SAVED (decision only)
 1. Zul wants to replace the manual release (vdproj -> IExpress + `mytrustid.bat` -> token signing -> public URL) and the admin-only auto-update. wss.txt is out of scope (Zul: works, no user complaints).

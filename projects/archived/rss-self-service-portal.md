@@ -4,7 +4,8 @@
 ## Project Overview
 - **Type**: Web App (Portal)
 - **Client**: Trustgate Sdn Bhd (internal product)
-- **Period**: 2026-04-23 - Active
+- **Period**: 2026-04-23 - 2026-05-12
+- **Status**: Archived (LRU) - 2026-12-17
 - **Tech Stack**: Laravel 13 + PHP 8.3 + Blade + Tailwind v4 + MySQL
 - **Completion**: 80%
 - **Duration**: 13 hours

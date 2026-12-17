@@ -29,7 +29,8 @@
 - **GitLab**: master is default + protected, `main` deleted. `GITOPS_TOKEN` (group) and `ARGOCD_AUTH_TOKEN` (instance level, Admin area; does not show in a project's inherited list) are both available.
 - **Next Steps**:
   1. Zul fills `docker\trueidentity-proxy\pilot\secret.yaml` (ti_test_, whsec_, Trustgate api-keys, db-* copied from Jumio pilot, one test lender + pilot MTSS profile), creates namespace `trueidentityproxy-pilot`, applies the Secret, copies `docker-registry-secret` (certutil commands given), adds nginx (`pilot\nginx\nginx-trueidentityproxy.conf`, upstream NodePort 30243 pilot / 30242 prod).
-  2. Zul says "go" -> Jessy pushes gitops `b9d1b32`, adds `app-trueidentityproxy-pilot.yaml` to `argocd-config/base/kustomization.yaml`, Zul retries `release:trueidentityproxy-pilot`.
+  2. Zul says "go" -> Jessy pushes gitops `eebbc7a` (was `b9d1b32`; rebased 2026-12-16, now on top of the mtss commits), adds `app-trueidentityproxy-pilot.yaml` to `argocd-config/base/kustomization.yaml`, Zul retries `release:trueidentityproxy-pilot`.
+     - CAUTION: `eebbc7a` sits on the unpushed mtss commits `33cbbbd` + `ad70bd3`; pushing it pushes them too. Finish the mtss hand-over first (projects/active/mtss-gitops.md) or reorder again.
   3. Real pilot test (test key limit 20 sessions/day): create session, complete eKYC, check MTSS push, postback, ekyc_proxy row.
   4. Prod: ti_live_ key + prod whsec_, prod Secret, add `app-trueidentityproxy.yaml`, manual build.
 - **Open (Zul / business)**: who pays TrueIdentity credits (ask Encik Fadzil); first lender id, postback URL, MTSS credentials; MTSS team to confirm `checkEKYCresultJumio` accepts TrueIdentity images.

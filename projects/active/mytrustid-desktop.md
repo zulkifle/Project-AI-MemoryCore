@@ -18,6 +18,9 @@
 | **Tester** | Testing purpose | `C:\repos\MyTrustIDv1_AATL-GENERIC\Tester\` |
 | **WebSockets** | WebSocket server — external repo referenced in solution | `C:\repos\WebSocketslog4net\WebSockets\` |
 | **MyTrustID** | Visual Studio Installer project | `C:\repos\MyTrustIDv1_AATL-GENERIC\MyTrustID\` |
+| **eCourt branch** (separate codebase, x86 MinNET) | Git since 2026-12-16 (was an SVN copy, no history imported): GitLab `trustgate/mytrustid-desktop-ecourt` (private), branch `master`, first commit `10a9e83` = release 1.3.5 | `C:\repos\MyTrustIDv1_eCourt_Branch_MinNET_1.2.0\` |
+
+AATL repo is still `zulkifle/mytrustid-desktop`; Zul plans to move it under the `trustgate` group later (then `git remote set-url origin` in the AATL folder).
 
 ## Key Features
 - Login / Signing using **Token** or **SoftCert**
