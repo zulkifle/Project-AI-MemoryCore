@@ -1,16 +1,16 @@
 ---
 name: trustgate-docker-repo-cicd
-description: "MUST use when moving a Trustgate app that has NO app repo / no source to compile (prebuilt WARs + config kept in the trustgate/docker repo, e.g. docker/mtss/prod) to GitLab CI build → Nexus → trustgate/gitops → Argo CD, 'Argo CD style like ecourt/einvoice'. Trigger on 'setup argocd untuk [app] dalam docker repo', 'macam ecourt einvoice', 'deployment yaml bawak ke gitops', 'app folder kekal di repo docker', 'build guna gitlab ci, image ke nexus', 'takde sonarqube just build and release', 'mtss argocd', or when docker/<app>/<env> holds a Dockerfile + deployments/*.war and a hand-applied deployment yaml. Not for apps with their own source repo (use trustgate-gitops-cicd)."
+description: "MUST use when moving a Trustgate app that ships PREBUILT WARs + config (no compile step, or source too stale to trust; e.g. MTSS, folders like docker/mtss/prod) from a hand-applied deployment to GitLab CI build → Nexus → trustgate/gitops → Argo CD, 'Argo CD style like ecourt/einvoice'. Trigger on 'setup argocd untuk [app]', 'macam ecourt einvoice', 'deployment yaml bawak ke gitops', 'war letak dalam artifact', 'build guna gitlab ci, image ke nexus', 'takde sonarqube just build and release', 'mtss argocd', 'mtss pilot/prod pipeline', 'faris update WAR', or when a folder holds a Dockerfile + deployments/*.war and a hand-applied deployment yaml. Not for apps compiled from source in their repo (use trustgate-gitops-cicd)."
 ---
 
-# Trustgate Docker-Repo App CI/CD — prebuilt WARs in trustgate/docker → Nexus → gitops → Argo CD
-*For apps that live only as a folder in trustgate/docker (Dockerfile + prebuilt WARs + config), deployed by hand with `kubectl apply` and an image on the old registry. Result: the folder stays in the docker repo, GitLab CI builds it, Nexus holds the image, gitops holds the manifest, Argo CD deploys. First done for MTSS prod (2026-12-16).*
+# Trustgate Prebuilt-WAR App CI/CD — app repo `docker/<env>` → Nexus → gitops → Argo CD
+*For apps deployed as a bundle of prebuilt WARs + config (WildFly/Tomcat), hand-applied with `kubectl` on the old registry. Result: the bundle lives in the **app's own GitLab repo** under `docker/<env>/`, that repo's CI builds the image, Nexus holds it, gitops holds the manifest, Argo CD deploys. First done for MTSS pilot (live 2026-12-17).*
 
 ## Activation
 
 When this skill activates, output:
 
-`📦 Trustgate docker-repo CI/CD — folder in docker repo, image in Nexus, manifest in gitops...`
+`📦 Trustgate prebuilt-WAR CI/CD — bundle in the app repo, image in Nexus, manifest in gitops...`
 
 Then execute the protocol below.
 
@@ -18,10 +18,18 @@ Then execute the protocol below.
 
 | Context | Status |
 |---------|--------|
-| **App folder in trustgate/docker, prebuilt WARs/jars, no source repo** (mtss, and similar WildFly/Tomcat bundles) | ACTIVE — full protocol |
-| **Adding a second env (pilot) or a second app to the docker repo's `.gitlab-ci.yml`** | ACTIVE — Steps 3, 4, 6 |
-| **App with its own source repo (tgnra, pkiws, custom, jumio-proxy...)** | DORMANT — use `trustgate-gitops-cicd` |
+| **App runs prebuilt WARs/jars + config, no trustworthy compile step** (mtss and similar bundles) | ACTIVE — full protocol |
+| **Adding the second env (prod after pilot) or a WAR update procedure** | ACTIVE — Steps 3, 5, 6 |
+| **App compiled from source in its repo (tgnra, custom, jumio-proxy, trueidentity-proxy...)** | DORMANT — use `trustgate-gitops-cicd` |
 | **tgekyc liveness vendor image** | DORMANT — use `tgekyc-liveness-deployment-checklist` |
+
+---
+
+## Where the build lives (Zul, 2026-12-17)
+
+**Not in trustgate/docker.** The shared docker repo is infra (manifests, MariaDB, notes) touched by many people. A first attempt put MTSS's CI there and was reverted the same day. The build goes in the **app repo** (e.g. trustgate/MTSS), folder `docker/<env>/` = Dockerfile + `deployments/*.war` + config + startup script, plus the root `.gitlab-ci.yml`.
+
+Prebuilt WARs are **committed in git**, like pkiws' legacy `pkiws.war`. A CI artifact (zip, `expire_in`) only hands a WAR **compiled in the same pipeline** from a `package` job to the `build` job — it is not storage. Phase 2 (optional, later): compile WARs from source with a package job, once the source matches what runs (MTSS source was older than several live WARs).
 
 ---
 
@@ -29,11 +37,12 @@ Then execute the protocol below.
 
 | File | Why |
 |---|---|
-| `C:\PROJECTS\DOCKER GITLAB\docker\.gitlab-ci.yml` | **The working copy of this pattern** (mtss prod jobs). Copy jobs from here for a new app/env |
-| `git show origin/master:argocd/README-ci.md` (docker repo) | Official template: release wait loop, mount guard, Nexus cleanup, failure table. If it changed, update the docker repo CI to match and tell Dejul |
-| `C:\PROJECTS\PKIWS\Development\pkiws\.gitlab-ci.yml` | Fakrul's newer variant: pushes to **Nexus DC + DR** (`NEXUS_REGISTRY_DR`), prod release = manual ▶ |
-| trustgate/gitops `apps/ecourt/`, `apps/einvoice/`, `argocd-config/base/app-ecourt.yaml` | Shape of the gitops folder and AppProject + Application |
-| skill `trustgate-gitops-cicd` | Concepts (digest pinning, wait for Healthy, rollback playbook, App of Apps, DR overlay) — not repeated here |
+| trustgate/MTSS `.gitlab-ci.yml` (`C:\PROJECTS\MTSS\Development\MTSS`) | **The working copy of this pattern** — copy jobs from here |
+| trustgate/MTSS `docker/README.md` | Release procedure for the WAR owner (pull → replace WAR → commit → push → watch) |
+| `git show origin/master:argocd/README-ci.md` (docker repo) | Official template: release wait loop, mount guard, Nexus cleanup, failure table |
+| `C:\PROJECTS\PKIWS\Development\pkiws\.gitlab-ci.yml` | Reference only (never edit): templates + `extends`, package → build artifact hand-off |
+| trustgate/gitops `apps/mtss/`, `argocd-config/base/app-mtss*.yaml`, `argocd-config/cluster-DR/kustomization.yaml` | Shape of the gitops folder, AppProject + Application, DR replica patch |
+| skill `trustgate-gitops-cicd` | Concepts (digest pinning, wait for Healthy, rollback playbook, App of Apps) — not repeated here |
 
 ---
 
@@ -42,92 +51,88 @@ Then execute the protocol below.
 | Question | Answer |
 |---|---|
 | Does Argo CD build the image? | **No.** Argo CD only applies manifests from gitops. GitLab CI builds and pushes the image |
-| Where do the WARs live? | In **git** (docker repo folder). CI checks out git, so anything git-ignored does not exist for CI |
-| "pkiws keeps the WAR in artifacts?" | Only the WAR it **compiles** (`package` job → artifact, `expire_in: 1 week`) is passed to the `build` job of the same pipeline. pkiws' legacy prebuilt WARs (`pkiws.war`, `pkiws#v2.war`) are **committed in git** (`docker_config_prod/`). Artifacts are a hand-off between jobs, not storage. An app with no source has no package job → its WARs must be committed (or kept in a Nexus raw repo) |
-| What does Nexus store? | The **image** (WARs + config inside). The release keeps the newest 3 tags (rollback reaches 2 releases back) |
-| Repo size? | The docker repo pack was already ~3.7 GiB; mtss added 138 MB of WARs. Fakrul agreed to try (2026-12-16). Never commit `.bkp` copies |
-| Why does the release need a manual ▶? | One shared infra repo, many people push to master; prod must not roll out on any push. Same as pkiws prod |
-| Why push to the DR Nexus too? | `argocd-config/base` runs on DR as well; the DR cluster pulls `localhost:30453` from its own Nexus |
+| Where do the WARs live? | In **git**, app repo `docker/<env>/deployments/`. CI only sees what is committed |
+| What does Nexus store? | The **image** (WARs + config inside). Release keeps the newest 3 tags (rollback reaches 2 releases back) |
+| Nexus DC or DC + DR? | **DC only.** `NEXUS_REGISTRY_DR` is not given to these projects; Nexus DC replicates to DR by itself |
+| Image tag? | `<pipeline no>-<short sha>` (`$CI_PIPELINE_IID-$CI_COMMIT_SHORT_SHA`, e.g. `14-9ab3c7d1`). **No VERSION file** — nobody bumps anything by hand. Rollback/cleanup use digest + upload time, not the number |
+| Huge repo? | MTSS pack is 6.5 GiB. The build job uses `GIT_STRATEGY: none` and fetches only `docker/<env>` at the commit (sparse + `--depth 1` + `--filter=blob:none` with `CI_JOB_TOKEN`): ~16 MB, ~14 s |
+| Why does a push restart pilot? | Pilot release is automatic on any change under `docker/pilot/`. Prod release = manual ▶ |
+| Manual `kubectl set image`? | Reverted by Argo CD selfHeal. Change git instead |
 
 ---
 
 ## Protocol
 
 ### Step 1: Inspect
-- [ ] `git -C "C:\PROJECTS\DOCKER GITLAB\docker" fetch` + `pull --ff-only` (leave Dejul's unrelated local changes alone; stage only your paths)
-- [ ] Folder layout: `docker/<app>/<env>/` must hold Dockerfile, `deployments/`, config dirs, startup script. Watch for an accidental nested copy (`<env>/<env>/`) — the newest files (live image tag, JAVA_OPTS) win
-- [ ] `.gitignore` in the docker repo is **whitelist style** (`*` first, then `!` lines, then `*.war`, then `/mtss/prod` etc.). Find every rule that hides the folder
-- [ ] Sizes: `du -ch deployments/*.war` vs everything else (`.bkp`, `.backup`, dated copies) — only `*.war` is deployed by WildFly
-- [ ] Live state (read-only, tunnel per `reference_pilot_cluster_logs`): `kubectl -n <ns> get deploy,svc,secret -o wide` — image, replicas, NodePort, whether `docker-registry-secret` exists
-- [ ] Every `mountPath` of the container → mount guard list
+- [ ] App repo: clone (or `--filter=blob:none --sparse` + `sparse-checkout set docker` for a huge repo); default/release branch; protected?
+- [ ] Bundle source: the folder that built the live image (old docker repo folder, Faris' PC...). Compare WAR names/dates with the repo source to decide prebuilt (Phase 1) vs compile
+- [ ] Sizes: only `deployments/*.war` is deployed — no `.bkp`, dated copies
+- [ ] Live state (read-only, tunnel per `reference_pilot_cluster_logs`): `kubectl -n <ns> get deploy,svc,secret -o wide` — image, replicas, NodePort, `docker-registry-secret`
+- [ ] Every `mountPath` of the container → `MOUNT_PATHS` (mount guard)
+- [ ] `startup.sh`: anything that can **block before the app server starts** (network calls without timeout, e.g. a CRL download with `wget`) → run it in the background (`&`). MTSS pilot 1.70 CrashLooped on exactly this
 
-### Step 2: Docker repo — make the folder visible to CI
-- [ ] Append to `.gitignore` (CRLF file; append with `printf '%s\r\n'`):
-  ```
-  !/<app>/
-  !/<app>/<env>/
-  !/<app>/<env>/**
-  /<app>/<env>/deployments/*
-  !/<app>/<env>/deployments/*.war
-  !/.gitlab-ci.yml          # once, for the repo-wide CI file
-  ```
-- [ ] Verify: `git status --porcelain -uall` shows only `<app>/<env>/**` new (count the WARs) and nothing else un-ignored; `git check-ignore -v` on a `.bkp` must name the `deployments/*` rule
-- [ ] `<app>/<env>/VERSION` (one line, next after the live tag, e.g. live `1.2` → `1.3`)
-- [ ] `<app>/<env>/.dockerignore`: `deployment*.yaml`, notes, `VERSION`, `deployments/*` + `!deployments/*.war`
-- [ ] `git rm` the old `deployment*.yaml` from the docker repo once it is in gitops (one source of truth)
-- [ ] Scan config for things that must never be in git history beyond what the docker repo already holds (keys, `.p12`); tell Dejul what credentials the folder carries
+### Step 2: App repo — the bundle folder
+- [ ] Copy the bundle to `docker/<env>/` (from the source of truth, e.g. `git archive <sha> <path>`), verify byte-identical
+- [ ] `.gitignore` (match the file's line endings): zips, DB dumps, `deployments/*` + `!deployments/*.war`, `**/logs/*` + `!**/logs/.gitkeep`, personal data (`mbsaData/*`, MyKad, eKYC exports) — personal data never goes in git
+- [ ] **Git drops empty directories** → add `.gitkeep` to every dir the image needs (`logs`, `mykad`, CRL dirs); a Dockerfile `chmod` on a missing dir fails the build
+- [ ] `docker/<env>/.dockerignore`: deployment yamls, notes, `deployments/*` + `!deployments/*.war`
+- [ ] Tell Dejul which credentials the config carries (repo access must stay restricted) and flag possible personal-data files already in the repo (do not open them)
 
-### Step 3: Docker repo — `.gitlab-ci.yml` at the repo root
-Copy the existing mtss jobs and rename. Per app/env:
+### Step 3: App repo — root `.gitlab-ci.yml`
+Two templates, `.build-image` and `.release-gitops`; each env is a short job pair that sets variables.
 
 | Item | Value |
 |---|---|
 | Jobs | `build:<app>:<env>`, `release:<app>:<env>` |
-| Trigger | `if: $CI_COMMIT_BRANCH == $PIPELINE_BRANCH` (master) **+ `changes: [<app>/<env>/**/*]`** on both jobs → other pushes to the docker repo start no pipeline |
-| Build | buildkit rootless, `--local context=<app>/<env>` and `dockerfile=<app>/<env>`, VERSION from `<app>/<env>/VERSION`, tag `<VERSION>-<short sha>`, push to `NEXUS_REGISTRY` **and** `NEXUS_REGISTRY_DR` in one `--output`, fail if no `*.war` |
-| Release | README-ci release script: `GITOPS_PATH: apps/<app>/<env>`, `ARGOCD_APP` = Application name (prod `<app>`, pilot `<app>-pilot`), mount guard `for p in …`, Argo wait, Nexus keep-3 cleanup; prod: `when: manual` + `allow_failure: true` |
-| `IMAGE_REPO` | prod `<app>`, pilot `<app>-pilot` (separate repos, so pilot pushes never clean prod's tags) |
+| Trigger | `if: $CI_COMMIT_BRANCH == $PIPELINE_BRANCH` **+ `changes: [docker/<env>/**/*]`** → code-only pushes build nothing |
+| Build | `moby/buildkit:rootless`, `GIT_STRATEGY: none` + sparse fetch of `$APP_DIR`, check Dockerfile + WAR count, tag `$CI_PIPELINE_IID-$CI_COMMIT_SHORT_SHA`, push to `NEXUS_REGISTRY` only, digest → `build.env` |
+| Release | README-ci release script: `GITOPS_PATH: apps/<app>/<env>`, `ARGOCD_APP` (prod `<app>`, pilot `<app>-pilot`), mount guard, Argo wait, keep-3 cleanup |
+| `IMAGE_REPO` | prod `<app>`, pilot `<app>-pilot` (separate, so pilot cleanup never deletes prod tags) |
+| Pilot vs prod | pilot automatic; prod `when: manual` + `allow_failure: true` |
 
-- [ ] `python -c "import yaml…"` parse check
-- [ ] Local proof (Docker on Dejul's PC): `git archive HEAD <app>/<env> | tar -x -C <scratch>` → `docker build` there → inspect with `docker run --rm --entrypoint sh` (count WARs, no `.bkp`). **Do not start the app** — its config points at production DBs/services. Remove the test image after
+- [ ] YAML parse check (`python -c "import yaml…"`)
+- [ ] Local proof: simulate the CI sparse fetch of the commit → `docker build` → inspect with `docker run --rm --entrypoint sh` (WAR count, dirs). **Never start the app** (config points at real DBs/services). Remove the test image
 
 ### Step 4: Gitops — adopt the running app (two commits, never one)
-- [ ] `git -C gitops pull --rebase origin master`
-- [ ] Commit 1: `apps/<app>/<env>/deployment.yaml` = the live manifest **unchanged** (strip CR + trailing spaces only) + `argocd-config/base/app-<app>.yaml` (copy `app-ecourt.yaml`: AppProject + Application, `path: apps/<app>/<env>`, namespace = live namespace, whitelist Deployment + Service) + one line in `base/kustomization.yaml`
-- [ ] Prove it: `kubectl -n <ns> diff -f apps/<app>/<env>/deployment.yaml` → exit 0 (no diff), and `kubectl kustomize argocd-config/cluster-DC` / `cluster-DR` both build
-- [ ] Commit 2: add `imagePullSecrets: [{name: docker-registry-secret}]` (Nexus needs auth; the old registry did not)
-- [ ] If other unpushed local commits exist (e.g. awaiting Dejul's "go"), reorder so the app's commits sit directly on origin/master (`cherry-pick` onto a temp branch) — then commit 1 can be pushed alone with `git push origin <sha>:master`
-- [ ] **Never copy the plaintext `docker-registry-secret` manifest some gitops folders carry** — the Secret is created by hand (Step 5)
+- [ ] `git pull --rebase origin master`
+- [ ] Commit 1: `apps/<app>/<env>/deployment.yaml` = live manifest **unchanged** + `argocd-config/base/app-<app>[-pilot].yaml` + line in `base/kustomization.yaml`. Prove: `kubectl -n <ns> diff -f` exit 0, `kubectl kustomize argocd-config/cluster-DC` and `cluster-DR` build
+- [ ] Commit 2: `imagePullSecrets: [{name: docker-registry-secret}]` (Nexus needs auth) → pods roll once on the same image
+- [ ] **DR differences** (e.g. fewer replicas): patch in `cluster-DR/kustomization.yaml` via `/spec/source/kustomize` patches on the Application. This only works if the app folder has a `kustomization.yaml` listing every manifest — add one. Verify the DC render is unchanged
+- [ ] Never copy plaintext Secret manifests other gitops folders carry
 
-### Step 5: Hand-over to Dejul (Jessy never pushes/applies without his go)
-Order matters:
-1. kvm7: copy `docker-registry-secret` into `<ns>` (command in README-ci step 2 — copy from tgnra, credentials never shown)
-2. Push gitops **commit 1 only** → wait `kubectl -n argocd get applications.argoproj.io <app>` = Synced + Healthy, pods untouched
-3. Push gitops commit 2 → pods roll on the **same** image with the pull secret; wait Healthy
-4. Push the docker repo commit → pipeline: `build:<app>:<env>` runs by itself (watch the digest line); press ▶ on `release:<app>:<env>`
-5. Release prints `<app> is running localhost:30453/<app>:<tag>@sha256:…` = done. Anything else → README-ci *When it fails*
-- [ ] Remind: DR cluster runs `argocd-config/base` too — it needs the hostPath dirs and gets the image from the DR Nexus; patch `cluster-DR` (e.g. `replicas: 0`) if the app must run in DC only — ask Fakrul
+### Step 5: Hand-over (Jessy never pushes/applies)
+- [ ] Give **sha-scoped** pushes: `git push origin <sha>:master`. A plain `git push` sends every local commit — Zul once pushed all MTSS gitops commits that way and both envs restarted. Warn when other commits sit on top
+- [ ] Re-check drift right before the push (`kubectl diff`) — prod had been hand-changed overnight once
+- Order: (1) kvm7: copy `docker-registry-secret` into `<ns>` (from tgnra, credentials never shown) → (2) gitops commit 1 → Synced + Healthy → (3) commit 2 → (4) app repo push → build → release (pilot automatic / prod ▶)
+- Done only when the release prints `<app> is running localhost:30453/<app>:<tag>@sha256:…`; then check pod Ready, restarts, deployed WAR count (filter logs, never quote them — MTSS logs print the DB password)
+- DR runs `argocd-config/base` too: it needs `docker-registry-secret` + hostPath dirs on DR (Fakrul)
 
-### Step 6: Day to day (tell Dejul)
-- **Update a WAR**: replace `<app>/<env>/deployments/X.war` (keep the `.bkp` locally, it is ignored), bump `VERSION`, commit + push master → build runs → press ▶ release
-- **Config change baked in the image** (`MyTrustSigner/config/...`): same as a WAR update. Config on hostPath mounts (e.g. `ekycv4/config`) is edited on the node, no build
-- **Rollback**: `git revert` the release commit in gitops (newest 3 tags kept)
-- **Never** `kubectl edit/set image` — selfHeal reverts it
+### Step 6: Day to day (procedure for the WAR owner — write it in the repo README, Malay copy for Faris)
+1. `git pull`
+2. Replace `docker/<env>/deployments/X.war`
+3. `git status` → only the expected files
+4. `git add docker/<env>` → `git commit -m "..."` → `git push origin master`
+5. Watch the pipeline: build, then release prints `... is running ...:<pipeline no>-<sha>`
+- Config baked in the image: same as a WAR. Config on hostPath mounts: edited on the node (DevOps), no build
+- Rollback: `git revert` the bad commit + push (rebuild), or DevOps reverts the gitops release commit (newest 3 tags kept)
 
 ---
 
 ## Mandatory Rules
 
-1. **Folder stays in the docker repo**; only the deployment yaml moves to gitops (Fakrul, 2026-12-16).
-2. **Only `*.war` from `deployments/` goes into git** — no `.bkp`, `.backup`, dated copies.
+1. **The bundle lives in the app repo**, not trustgate/docker; only the deployment yaml goes to gitops.
+2. **Only `*.war` from `deployments/` + needed config go into git** — no backups, runtime data or personal data.
 3. **Adoption = two gitops commits**, the first proven by an empty `kubectl diff`.
-4. **Prod release is manual (▶)**, the build may run on every push of the folder.
-5. **No credentials in chat, skill, gitops or pipeline logs**; Secrets by hand on kvm7. This plugin repo is public — keep IPs, hostnames and passwords out of this file.
-6. **Read-only on the cluster** (get/diff/logs). Pushes and applies are Dejul's, after his explicit go.
-7. Never claim it works until the release job prints `<app> is running …` (`verification-before-completion`).
+4. **Sha-scoped pushes only**, given to Dejul; Jessy never pushes app repos or gitops.
+5. **Prod release is manual (▶)**; pilot may release on every push of `docker/pilot`.
+6. **No credentials in chat, skill, gitops or logs.** This plugin repo is public — keep IPs, hostnames and passwords out of this file.
+7. **Read-only on the cluster** (get/diff/logs).
+8. Never claim it works until the release job prints `<app> is running …` and the pod is Ready (`verification-before-completion`).
 
 ---
 
 ## Skill Level
 
-**Lv.1** (2026-12-16) — from MTSS prod (namespace `mtss`, WildFly 18, 44 prebuilt WARs, 5 hostPath mounts, replicas 2): docker repo `.gitignore` whitelist + root `.gitlab-ci.yml` (build DC+DR, manual release), gitops `apps/mtss/prod` + `argocd-config/base/app-mtss.yaml`; `kubectl diff` clean, local `docker build` of the committed tree OK. **Not yet pushed or released** — update this level with the first real pipeline result.
+**Lv.2** (2026-12-18) — first real releases (MTSS pilot): build moved from trustgate/docker to the app repo (docker repo push reverted); sparse/shallow/blobless fetch for a 6.5 GiB repo; Nexus DC only; 1.70 CrashLoop from a foreground CRL `wget` without timeout → background fix → **1.71 live, 67/68 WARs**; tag `<pipeline no>-<sha>`, VERSION file dropped; DR replica patch needs a `kustomization.yaml` in the app folder; lesson on sha-scoped pushes. Prod not moved yet.
+**Lv.1+** (2026-12-17) — pilot first: CI templates, pilot/prod commit ordering, `.gitkeep` for empty dirs, runtime/personal-data exclusions, live-drift re-check.
+**Lv.1** (2026-12-16) — from MTSS prod in the docker repo: `.gitignore` whitelist, root CI (DC + DR, manual release), gitops adoption with clean `kubectl diff`, local `docker build` of the committed tree.

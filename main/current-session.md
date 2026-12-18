@@ -2,13 +2,25 @@
 *Temporary working memory - resets each session, provides recap when AI restarts*
 
 ## Active Project
-- Name: **TG SeQureMail / MyTrustMail**, session 64 (2026-12-16 -> 12-17) - saved 2026-12-17
-- Details: `projects/active/tg-sequremail.md`
-- Context: mail groups merged + pushed (`816b771`); BRS 1.0.2 code rows on `feature/brs-1.0.2-code` (Row 1 done `6bd70c8`, Row 5 uncommitted, test on hold); HSM real run in worktree `seqremail-hsm`: FIPS partition -> raw ECDH refused, suite S2 (NIST KDF = SHA-256(1||Z)) proposed, awaiting Zul's approval.
+- Name: **MTSS GitOps**, session 67 (2026-12-17 -> 12-18) - saved 2026-12-18
+- Details: `projects/active/mtss-gitops.md`
+- Context: build lives in the MTSS app repo (trustgate/MTSS, `docker/pilot` + root `.gitlab-ci.yml`); pilot LIVE on Nexus `mtss-pilot:1.71-42fbf129`; local commits await Zul's push: MTSS `b6b4343` (no VERSION file, tag `<pipeline no>-<sha>`) and gitops `5025ac4` (prod 1 replica on DR).
 
 ## Previous Active Project
-- Name: **trueidentity-proxy**, session 66 (2026-12-17) - see `projects/active/trueidentity-proxy.md`
-- Before that: **MTSS GitOps**, session 65 (2026-12-16) - push ON HOLD
+- Name: **TG SeQureMail / MyTrustMail**, session 64 (2026-12-16 -> 12-17) - see `projects/active/tg-sequremail.md`
+- Before that: **trueidentity-proxy**, session 66 (2026-12-17)
+
+## Session 67 (2026-12-17 -> 12-18) - MTSS pilot live on Nexus via the MTSS repo CI ✅ SAVED
+1. Zul's plain push sent all gitops commits: Argo apps `mtss` + `mtss-pilot` created and Healthy; both pods rolled once on the old images. Rule: give sha-scoped pushes, warn about commits on top.
+2. Zul: the build belongs in trustgate/MTSS, not trustgate/docker -> docker repo push reverted (`8e87372`). MTSS repo: `docker/pilot` (68 prebuilt WARs, source is stale) + CI with sparse/shallow fetch (repo is 6.5 GiB), Nexus DC only.
+3. 1.70 CrashLoop (CRL updater wget hung on a down server, foreground in startup.sh) -> fix `42fbf12` -> pilot 1.71-42fbf129 LIVE, 67/68 WARs (`mobilePKIpilotEcc256v2.war` fails, ask Faris).
+4. Gitops `5025ac4` DR patch (mtss prod 1 replica on DR). MTSS `4009597` README procedure, `befa5e1` + `b6b4343` auto tag `<pipeline no>-<sha>`, VERSION file removed. Skill `trustgate-docker-repo-cicd` -> Lv.2.
+5. Zul understood: new flow uses Nexus; prod still on the old registry until it moves.
+
+### Pending / Next
+- Zul: `git push origin 5025ac4:master` (gitops) and `git push origin b6b4343:master` (MTSS; triggers a pilot redeploy with the same WARs).
+- Jessy after the push: verify pipeline + pod + Argo + WAR count (tunnel 6443), send Faris the Malay 4-step procedure. Ask Zul about the uncommitted MTSS README edit.
+- Open: infra restore test CRL server; Faris on the failing WAR + latest prod WARs; Fakrul on DR secret + hostPaths; PDPA files in the MTSS repo; prod move when Zul is ready.
 
 ## Session 65 (2026-12-16 -> 12-17) - MTSS prod to GitOps prepared, push ON HOLD ✅ SAVED
 1. Zul asked for Argo CD style (like ecourt/einvoice) for `docker/mtss/prod`. Checked pkiws as reference: only its compiled WAR travels as a 1-week job artifact; its prebuilt WARs are committed in git. MTSS has nothing to compile, so its WARs go in git; Fakrul said "boleh try" with 138 MB.
