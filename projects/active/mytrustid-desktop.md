@@ -9,7 +9,7 @@
 - **Release status**: latest published release = **v1.3.2** (helpdesk, 2026-07-28). **v1.3.3 is NOT published/released yet** (confirmed by Zul 2026-10-30). It's a local/test build only.
 - **Status**: Active — reactivated 2026-10-29 for NPRA `AUT100` apostrophe name mismatch (BPFK user `'AIN MUNIRAH BINTI AHMAD`). RSA-keygen crash on the one failing PC is still parked.
 - **Due Date**: TBD
-- **Duration**: ~27.5 hours
+- **Duration**: ~28 hours
 
 ## Solution Structure
 | Project | Purpose | Path |
@@ -28,7 +28,8 @@ AATL repo is still `zulkifle/mytrustid-desktop`; Zul plans to move it under the 
 - Desktop installer via VS installer project
 
 ## Current Status
-- **Latest (2026-12-16, Session 64)**: deployment + auto-update modernization brainstorm. Zul chose **approach A** (WiX MSI + SYSTEM update service + automated release pipeline). Design not presented yet, no code. Resume the brainstorm at the design sections.
+- **Latest (2026-12-18, Session 68)**: eCourt code now in git (`trustgate/mytrustid-desktop-ecourt`, `10a9e83`). Design section 1 (release pipeline) presented; waiting for Zul on question 2 (where to build + sign: local script / Windows runner / cloud signing).
+- **Session 64 (2026-12-16)**: deployment + auto-update modernization brainstorm. Zul chose **approach A** (WiX MSI + SYSTEM update service + automated release pipeline).
 - **Previous (2026-12-12, Session 62)**: eCourt build 1.3.5 upgrade crash fixed (exe version stuck at 1.0.0.0 + wmic missing in bat), upgrade 1.3.4 -> 1.3.5 verified. Open: lighter uninstall step in bat (registry + `msiexec /x`) if Zul wants it.
 - **Last Session**: 2026-11-11 (Session 25) — ECC pickup on ST3Ace fixed in `CertificateRequest.cs`, commit **`261ef35`** on new branch **`fix/ecc-csr-pickup-st3ace`** (branched from `fix/rsa-keygen-crash-handling` @ `6b757b2`), **pushed** to origin. Zul tested a real ECC pickup on ST3Ace: works. `6b757b2` is now on origin via this branch, but `origin/fix/rsa-keygen-crash-handling` is still 1 behind local. MR not raised yet. `CertificateRequest.cs` is identical on master, so the fix can be cherry-picked there alone.
 - **Session 24**: 2026-10-29 — NPRA `AUT100` still failing for `'AIN MUNIRAH BINTI AHMAD` even with the 2026-10-27 apostrophe fix (`483449a`). `NormalizeName()` in `AuthServiceNpra.cs` now keeps letters + digits only (FormKD, modifier letters Lm excluded), and a mismatch logs code points per symbol. Built x64 Debug OK; **uncommitted** on `fix/rsa-keygen-crash-handling`. The log Zul pasted came from another PC still running the old exe (none of the new log lines, and the 16:44:53 entries are not in this machine's log).
@@ -75,6 +76,12 @@ AATL repo is still `zulkifle/mytrustid-desktop`; Zul plans to move it under the 
 - **`pkcs11-logger` set up for deeper diagnosis, but produced nothing on first attempt**: found a bundled copy already in `C:\repos\Pkcs11Admin-0.6.0\src\lib\pkcs11-logger\pkcs11-logger-x64.dll`, verified genuinely x64 via PE header. Instructed Dejul to set `PKCS11_LOGGER_LIBRARY_PATH`/`PKCS11_LOGGER_LOG_FILE_PATH` env vars and repoint the deployed config's `MyTrustID` key at the logger DLL. Result: "no error or file generated" — the logger apparently never engaged at all. Not yet diagnosed (see Next Steps #1) — candidates: wrong machine tested, `setx` env vars not yet live (needs reboot/relog), or the deployed `.exe.config` wasn't the one edited.
 
 ## Session History (Last 5)
+
+### 2026-12-16 -> 12-18 - eCourt repo moved to git + release pipeline design (section 1)
+- **Git**: eCourt folder (old SVN copy, no history imported; Zul zipped a backup first) -> `git init` + `.gitignore` (ignores .svn, .vs, bin/obj, packages, MyTrustID/Debug+Release, *.msi, publish; keeps driver DLLs in `MyTrustID\` + `Other file\` because the vdproj needs them). 390 files, commit `10a9e83` (1.3.5), pushed to new private project `trustgate/mytrustid-desktop-ecourt`. Sensitive files tracked like the AATL repo does (internal private GitLab only, never public).
+- **Design section 1 (release pipeline), presented, not yet approved**: one command `release.cmd <version>`: stamp version (AssemblyInfo Assembly+FileVersion, WiX ProductVersion, manifest) -> Release build -> WiX MSI -> sign own exe/DLLs, then MSI, with timestamp -> verify (signature valid, exe FileVersion = version, MSI ProductVersion = version; stop on failure) -> publish MSI + `manifest.json` (version, URL, SHA256) + release notes -> `git tag v<version>` + push.
+- **Open question 2**: where build + sign run (physical SafeNet token; .NET 4.8 + WiX need Windows): (a) local script on Zul's PC (recommended for Phase 1), (b) GitLab Windows runner with the token, (c) cloud signing. Does Trustgate GitLab have a Windows runner?
+- **Time Spent**: ~45 min
 
 ### 2026-12-15 -> 12-16 - Deployment + auto-update modernization: brainstorm, approach A chosen (no design/code yet)
 - **Zul's ask**: release is fully manual (bump version -> build vdproj -> rename MSI -> IExpress + `mytrustid.bat` -> sign with SafeNet token -> upload to public URL -> update the SOAP version checker). Installs are inconsistent (old exe kept, some need restart, some fail on Windows issues). Wants modern tech that fits the current environment. **wss.txt is OUT of scope** (Zul: no user reported issues, it is needed for the localhost wss/https WebSocket; don't discuss it).

@@ -10,6 +10,15 @@
 - Name: **TG SeQureMail / MyTrustMail**, session 64 (2026-12-16 -> 12-17) - see `projects/active/tg-sequremail.md`
 - Before that: **trueidentity-proxy**, session 66 (2026-12-17)
 
+## Session 68 (2026-12-16 -> 12-18) - MyTrustID Desktop eCourt: git repo + release pipeline design (section 1) ✅ SAVED
+1. eCourt folder `C:\repos\MyTrustIDv1_eCourt_Branch_MinNET_1.2.0` (old SVN copy, Zul zipped a backup) is now git: `.gitignore` (ignores .svn/.vs/bin/obj/packages/MSI; keeps installer driver DLLs), first commit `10a9e83` = release 1.3.5, pushed to NEW private GitLab project `trustgate/mytrustid-desktop-ecourt` (push-to-create). Zul plans to move `zulkifle/mytrustid-desktop` (AATL) under `trustgate` later.
+2. Brainstorm design section 1 presented (release pipeline): `release.cmd 1.3.6` = one version source stamped into AssemblyInfo + WiX ProductVersion + manifest -> Release build -> WiX MSI -> sign own exe/DLLs then MSI (timestamped) -> auto-verify (signature, exe FileVersion, MSI ProductVersion; stop on any failure) -> publish MSI + `manifest.json` (version, URL, SHA256) + notes -> `git tag v1.3.6`. Migration of 1.3.5 clients on the old SOAP checker = separate design section.
+
+### Pending / Next
+- Waiting for Zul's answer to **design question 2: where to build + sign** (SafeNet token is physical): (a) local script on Zul's PC (Jessy's recommendation for Phase 1), (b) GitLab Windows runner with the token plugged in, (c) cloud signing (new cert + monthly cost). Also ask whether Trustgate GitLab already has a Windows runner.
+- Then remaining sections: WiX layout + migration from vdproj/IExpress installs (old app downloads a zip via SOAP `latestverurl`), update service, manifest verification, rollback, testing -> spec in `docs/specs/` -> Zul reviews. No code before approval.
+- Not done yet: remove the plain-text AES key on line 36 of `projects/active/mytrustid-desktop.md` (public repo) - waiting for Zul's OK.
+
 ## Session 67 (2026-12-17 -> 12-18) - MTSS pilot live on Nexus via the MTSS repo CI ✅ SAVED
 1. Zul's plain push sent all gitops commits: Argo apps `mtss` + `mtss-pilot` created and Healthy; both pods rolled once on the old images. Rule: give sha-scoped pushes, warn about commits on top.
 2. Zul: the build belongs in trustgate/MTSS, not trustgate/docker -> docker repo push reverted (`8e87372`). MTSS repo: `docker/pilot` (68 prebuilt WARs, source is stale) + CI with sparse/shallow fetch (repo is 6.5 GiB), Nexus DC only.
