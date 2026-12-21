@@ -28,7 +28,8 @@ AATL repo is still `zulkifle/mytrustid-desktop`; Zul plans to move it under the 
 - Desktop installer via VS installer project
 
 ## Current Status
-- **Latest (2026-12-18, Session 68)**: eCourt code now in git (`trustgate/mytrustid-desktop-ecourt`, `10a9e83`). Design section 1 (release pipeline) presented; waiting for Zul on question 2 (where to build + sign: local script / Windows runner / cloud signing).
+- **Latest (2026-12-21)**: deployment + auto-update modernization **ON HOLD** (Zul will try it after other work; tracked in `main/to-do-list.md`). Full design draft with every proposed solution committed + pushed in the eCourt repo: `docs/specs/2026-12-21-deployment-autoupdate-modernization-design.md` (`881b3e3`). Resume at Q2 (where to build + sign).
+- **Session 68 (2026-12-18)**: eCourt code now in git (`trustgate/mytrustid-desktop-ecourt`, `10a9e83`). Design section 1 (release pipeline) presented.
 - **Session 64 (2026-12-16)**: deployment + auto-update modernization brainstorm. Zul chose **approach A** (WiX MSI + SYSTEM update service + automated release pipeline).
 - **Previous (2026-12-12, Session 62)**: eCourt build 1.3.5 upgrade crash fixed (exe version stuck at 1.0.0.0 + wmic missing in bat), upgrade 1.3.4 -> 1.3.5 verified. Open: lighter uninstall step in bat (registry + `msiexec /x`) if Zul wants it.
 - **Last Session**: 2026-11-11 (Session 25) — ECC pickup on ST3Ace fixed in `CertificateRequest.cs`, commit **`261ef35`** on new branch **`fix/ecc-csr-pickup-st3ace`** (branched from `fix/rsa-keygen-crash-handling` @ `6b757b2`), **pushed** to origin. Zul tested a real ECC pickup on ST3Ace: works. `6b757b2` is now on origin via this branch, but `origin/fix/rsa-keygen-crash-handling` is still 1 behind local. MR not raised yet. `CertificateRequest.cs` is identical on master, so the fix can be cherry-picked there alone.

@@ -14,6 +14,12 @@
   - Added: 2026-12-09 | Status: ON HOLD. Zul wants to read the latest BRS from the BRS team first, because some features may change
   - Checked 2026-12-09: not built. No group / distribution-list code in `seqremail`. Probably overlaps with Q4 **A2 User Groups** (parked, BRS scope). Today a group address is treated like one person: one recipient with one key, so group members can't decrypt it with their own accounts
   - See `projects/active/tg-sequremail.md`
+- [ ] **MyTrustID Desktop (eCourt) — modernize deployment + auto-update** — replace vdproj + IExpress + `mytrustid.bat` + manual release with WiX MSI + one-command release pipeline (Phase 1), then a SYSTEM update service + signed manifest so updates need no admin (Phase 2)
+  - Added: 2026-12-21 | Status: **ON HOLD** — Zul will try it once other work is done
+  - Decided: approach A (2026-12-16). Out of scope: `wss.txt`.
+  - Full design draft (all proposed solutions): `docs/specs/2026-12-21-deployment-autoupdate-modernization-design.md` in GitLab `trustgate/mytrustid-desktop-ecourt` (commit `881b3e3`), local `C:\repos\MyTrustIDv1_eCourt_Branch_MinNET_1.2.0`
+  - Resume at: open question Q2 (where to build + sign: local script / Windows runner / cloud signing), then sections 2-5, approve spec, then code
+  - See `projects/active/mytrustid-desktop.md`
 
 ## Done
 *(move items here with completion date once studied/completed)*
