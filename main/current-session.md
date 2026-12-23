@@ -10,6 +10,16 @@
 - Name: **TG SeQureMail / MyTrustMail**, session 64 (2026-12-16 -> 12-17) - see `projects/active/tg-sequremail.md`
 - Before that: **trueidentity-proxy**, session 66 (2026-12-17)
 
+## Session 69 (2026-12-23) - hedge-fund-analysis Lv.2: Turnaround / Contrarian lens ✅ SAVED
+1. Zul asked which trading skills Jessy has: position-size-calculator (Lv.3), moomoo-api-trading (Lv.1.2), hedge-fund-analysis (Lv.1), plus the external equity-analyst-report plugin.
+2. Zul shared a turnaround value-investing concept from a ~20-year market veteran in a WhatsApp group. Saved into `hedge-fund-analysis` -> **Lv.2**: mandatory gate (company publicly addresses the issue + changes strategy), 7-check Turnaround Scorecard, stages Problem -> Acknowledged -> Executing -> Proven -> Re-rated, milestone-based staged buying, exit when the thesis breaks, value-trap red flags, survivorship-bias caveat. Source examples: Nike, TIME dotCom, Astro, Pos Malaysia, AAGB (= AirAsia, Zul confirmed). Examples are unverified, not recommendations.
+3. Zul: knowledge only. Do not apply it to his equity (allocation question removed from the skill).
+4. Also committed in this save: ICD v1.1 note in `projects/active/trueidentity-proxy.md` (written earlier on 2026-12-23).
+
+### Pending / Next
+- If the veteran runs a live session on this topic, Zul may bring notes -> hedge-fund-analysis Lv.3.
+- AirAsia: verify which listed counter holds the airline business before any analysis (restructuring).
+
 ## Session 68 (2026-12-16 -> 12-18) - MyTrustID Desktop eCourt: git repo + release pipeline design (section 1) ✅ SAVED
 1. eCourt folder `C:\repos\MyTrustIDv1_eCourt_Branch_MinNET_1.2.0` (old SVN copy, Zul zipped a backup) is now git: `.gitignore` (ignores .svn/.vs/bin/obj/packages/MSI; keeps installer driver DLLs), first commit `10a9e83` = release 1.3.5, pushed to NEW private GitLab project `trustgate/mytrustid-desktop-ecourt` (push-to-create). Zul plans to move `zulkifle/mytrustid-desktop` (AATL) under `trustgate` later.
 2. Brainstorm design section 1 presented (release pipeline): `release.cmd 1.3.6` = one version source stamped into AssemblyInfo + WiX ProductVersion + manifest -> Release build -> WiX MSI -> sign own exe/DLLs then MSI (timestamped) -> auto-verify (signature, exe FileVersion, MSI ProductVersion; stop on any failure) -> publish MSI + `manifest.json` (version, URL, SHA256) + notes -> `git tag v1.3.6`. Migration of 1.3.5 clients on the old SOAP checker = separate design section.
