@@ -8,7 +8,10 @@ description: "MUST use when Dejul asks for a comprehensive analysis of a stock, 
              equity analyst' prompt. Covers Bursa Malaysia, US stocks and commodity futures (FCPO).
              Also triggers on turnaround / contrarian value investing: 'turnaround', 'turn around
              company', 'saham turnaround', 'contrarian', 'value trap', 'stagged buying', 'staged
-             buying', 'beli berperingkat', 'saham jatuh nak bangkit'."
+             buying', 'beli berperingkat', 'saham jatuh nak bangkit'. Also triggers on thematic /
+             macro catalyst screens: 'catalyst', 'kaunter dapat catalyst', 'saham mana untung kalau
+             [event]', 'El Nino', 'La Nina', 'kemarau', 'tema [X]', 'sensitivity CPO', 'siapa
+             beneficiary'."
 ---
 
 # hedge-fund-analysis — Equity Analyst / Hedge Fund PM Framework
@@ -136,6 +139,78 @@ Survivorship-bias reminder: TIME is a winner people remember. Many turnarounds f
 
 ---
 
+## Thematic Catalyst Screen (Lv.3)
+*Use when Dejul asks "kaunter mana dapat catalyst kalau [event]?", or brings a catalyst list. It starts from ONE macro or industry event and ranks which counters benefit, by how much, and what can go wrong. It also feeds section 4 (Growth Drivers & Catalysts) of a single-stock report.*
+**Knowledge only** (same rule as the Turnaround lens): for learning and analysis, not tied to Dejul's equity.
+
+### Method: 6 steps
+1. **Event:** name it, its probability, and its timing (e.g. Super El Niño forecast for 2027, NOAA/BoM outlook).
+2. **Transmission chain:** event → physical effect → supply/demand → price → earnings, **with the lag** at each step. Example: drought → palm output falls **6–12 months later** → less supply → CPO price up.
+3. **Assumption for the shock:** one number that drives the screen (e.g. "average CPO +RM300/t"). State **whose forecast** it is and show what happens under a more conservative house view.
+4. **Earnings sensitivity per counter:** % change in net profit for that shock (see the formula below). Prefer broker sensitivity tables; if none, compute it or mark the counter **"Belum pasti — tiada data sensitivity"**.
+5. **Adjusters:** the factors that make a counter feel the shock more or less (table below).
+6. **Tier + risks:** 🟢 KUAT / 🟡 SEDERHANA / ⚪ BELUM PASTI / 🔴 LEMAH, then the risks that could cancel the theme. Close with sources + "data as of [date]" + "tier = opinion".
+
+### Earnings sensitivity: how to compute (plantation example)
+`ΔNet profit ≈ CPO-equivalent output (t) × ΔCPO (RM/t) × (1 − tax rate) − extra levies/taxes`
+`Sensitivity % = ΔNet profit ÷ base-year net profit forecast`
+- CPO output ≈ mature hectares × FFB yield (t/ha) × OER (%); add PK income if material.
+- Pure upstream, little debt, small profit base → highest %. Large integrated groups → lower %.
+- Remove the effects that dampen the gain: forward sales already locked in, the Malaysian **Windfall Profit Levy** above its threshold (different for Peninsular vs Sabah/Sarawak; check the current thresholds), Sabah/Sarawak state sales tax on CPO, and Indonesian export levy/duty for Indonesian estates.
+- The shock that creates the price rise (drought) **also cuts output**. Net effect = price gain − volume loss. Say so if the source's numbers are gross.
+
+### Adjusters (what moves a counter up or down a tier)
+| Factor | Effect |
+|---|---|
+| Pure upstream, sells at **spot** | Feels the price fastest (↑) |
+| **Forward sales** / long contracts | Delays the effect by 1–2 quarters (↓ near term) |
+| Integrated **downstream** (refining, oleochemicals) | Feedstock cost rises and squeezes the downstream margin. Partly cancels the gain (↓) |
+| Estate **location** vs the event | In the area hit hardest → bigger output loss. A drier state or Sabah/Indonesia carries more output risk |
+| Recent **output trend** (FFB YoY) | Rising output = more tonnes to sell at the higher price (↑). Falling output (↓) |
+| **Valuation already priced** | Share price already above consensus TP → limited upside even if the theme plays out (↓) |
+| **Regulated** profit | Demand rises but the profit is capped by regulation (e.g. utilities) → weak (↓) |
+| **Second-order beneficiaries** | Not the obvious sector, e.g. bottled water / drinks in a dry area. Usually small, needs its own check |
+| Size / liquidity | Large and liquid = easier to enter and exit, often lower sensitivity |
+
+### Risks to always check against the theme
+- **Inventory buffer:** high stocks can absorb a supply shock (e.g. record MPOB closing stocks).
+- **Forecast spread between houses:** run the screen with both the bullish and the conservative house number. A smaller shock shrinks every sensitivity.
+- **Gross vs net:** has the estimate already deducted the output decline?
+- **Timing:** the lag can miss the investor's horizon. The event may also fade (ENSO forecasts change month to month).
+- **Substitutes:** soyoil / sunflower supply and the palm–soy spread can cap CPO.
+
+### Worked example: Super El Niño 2027 (shared by Dejul 2026-12-28, data as of 27 Dec 2026)
+Source post cites RHB, UOB Kay Hian, Kenanga, MBSB, MPOB. Numbers are recorded as given, **not verified**. % = estimated profit effect if average CPO rises RM300/t (Kenanga forecast RM4,700 for 2027). Tiers are the post author's own opinion.
+
+| Tier | Counter | Est. profit effect | Reason / risk (as given) |
+|---|---|---|---|
+| 🟢 KUAT | TAANN | +36–45% | Most sensitive to CPO, Sarawak estates |
+| 🟢 KUAT | SOP | +30–36% | Second most sensitive, Sarawak estates |
+| 🟢 KUAT | JPG | +24–30% | Johor estates, not the driest state |
+| 🟢 KUAT | HSPLANT | +24–27% | Sells at spot. Risk: Sabah estates |
+| 🟢 KUAT | SDG | +21–24% | Large and liquid. Risk: Indonesian estates |
+| 🟡 SEDERHANA | GENP | +21–24% | Sensitive, but many Indonesian estates |
+| 🟡 SEDERHANA | KLK | +15–18% | Estate gain, but downstream cost rises |
+| 🟡 SEDERHANA | IOICORP | +12–15% | Forward sales slow the effect |
+| 🟡 SEDERHANA | LWSABAH | – | Bottled water in Sabah, area expected to be dry (second-order) |
+| ⚪ BELUM PASTI | JTIASA | no data | FFB output Jul–Sep +10% YoY |
+| ⚪ BELUM PASTI | SWKPLNT | no data | Sarawak estates |
+| ⚪ BELUM PASTI | THPLANT | no data | 3Q26 net profit +48% YoY |
+| ⚪ BELUM PASTI | KMLOONG | no data | Results expected 28 Dec |
+| 🔴 LEMAH | UMCCA | – | FFB output −10% YoY |
+| 🔴 LEMAH | SPRITZER | – | Sales rise in hot weather, but price already past consensus TP |
+| 🔴 LEMAH | TENAGA | – | Electricity demand rises, but profit is regulated |
+
+Risks given in the post:
+- Malaysian palm oil stocks at a record 3.70 million t (Nov 2026) can absorb a CPO rise.
+- RM300 is Kenanga's view (RM4,700 in 2027). On RHB's RM4,500 the effect falls to about 1/3.
+- The estimates have not deducted the output decline (gross, not net).
+
+How Jessy reads this example: it is a good template, because each counter shows its sensitivity, its reason and its risk, and the post states its sources, data date and that the tiers are opinion. Before using any line of it, re-verify the numbers with the latest broker notes and MPOB data, and rerun the screen on the conservative house forecast as well.
+FCPO link: an El Niño outlook is a supply-side driver for the FCPO commodity report (Fundamentals + Bull case). Lag 6–12 months; use NOAA/BoM ENSO outlooks as the source.
+
+---
+
 ## Output Format (chat)
 - Header line: `📊 [NAME / TICKER] — [date] — Harga: RMx.xx (source, time)`
 - Executive Summary first, in a short block with the view in bold.
@@ -149,3 +224,4 @@ Survivorship-bias reminder: TIME is a winner people remember. Many turnarounds f
 ## Level History
 - **Lv.1** — Base (2026-11-10): Dejul's equity analyst / hedge fund PM prompt, plus the FCPO commodity adaptation and scorecard bias from the TradeVault FCPO Morning Brief (image `customsupp:1.4`); bot prompt trimmed to TL;DR mode the same day.
 - **Lv.2** — Turnaround / Contrarian lens (2026-12-23): concept from an experienced market veteran shared in Dejul's WhatsApp group. Covers turnaround definition, the mandatory "publicly address + change strategy" gate, reward = price + dividend, staged buying. Jessy added the 7-check Turnaround Scorecard, turnaround stages, milestone-based tranches, thesis-break exit, value-trap red flags, and the source's examples (Nike, TIME, Astro, Pos, AAGB), marked unverified. Knowledge only: not applied to Dejul's equity. AAGB = AirAsia (Dejul confirmed).
+- **Lv.3** — Thematic Catalyst Screen (2026-12-28): from a "Super El Niño: kaunter Bursa yang boleh dapat catalyst" post Dejul shared (data as of 27 Dec 2026, citing RHB, UOB Kay Hian, Kenanga, MBSB, MPOB). Generalised into a 6-step method (event → transmission chain with lag → shock assumption by forecast house → earnings sensitivity → adjusters → tiers + risks), a plantation sensitivity formula (incl. forward sales, Windfall Profit Levy, state taxes, net of output loss), an adjuster table, a standard risk checklist, and the El Niño list kept as an unverified worked example (16 counters). Knowledge only.

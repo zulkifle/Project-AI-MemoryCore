@@ -2,19 +2,35 @@
 *Temporary working memory - resets each session, provides recap when AI restarts*
 
 ## Active Project
-- Name: **MTSS GitOps**, session 67 (2026-12-17 -> 12-18) - saved 2026-12-18
-- Details: `projects/active/mtss-gitops.md`
-- Context: build lives in the MTSS app repo (trustgate/MTSS, `docker/pilot` + root `.gitlab-ci.yml`); pilot LIVE on Nexus `mtss-pilot:1.71-42fbf129`; local commits await Zul's push: MTSS `b6b4343` (no VERSION file, tag `<pipeline no>-<sha>`) and gitops `5025ac4` (prod 1 replica on DR).
+- Name: **FileToolbox** - Started: 2026-12-28 (session 72)
+- Details: `projects/active/filetoolbox.md`, repo `C:\repos\FileToolbox`
+- Context: portable single-exe Windows tool for Zul's wife to compress PDF files; .NET 10 WPF + WPF-UI + PDFsharp 6, modular `IToolModule`. Brainstorming: decisions 1-5 + design section 1 approved; next = sections 2-4 -> spec -> build. Due today.
+
+## Previous Active Project (before FileToolbox)
+- Name: **TG SeQureMail / MyTrustMail**, session 70 (2026-12-21 -> 12-24) - saved 2026-12-24
+- Details: `projects/active/tg-sequremail.md`
+- Context: BRS 1.0.2 code rows pushed to master `c9c3ea7` -> pilot (key-api 1.16, admin 1.20, ext 1.0.4, Outlook 1.0.5, DB key custody). Chrome 1.0.4 submitted; **REMIND: Edge + Firefox upload** (ZIPs ready in `seqremail\dist\`, blocked on 2FA phone). HSM branch local only (S2 system test passed); later persistent HSM objects alongside SKS.
 
 ## Previous Active Project
-- Name: **TG SeQureMail / MyTrustMail**, session 64 (2026-12-16 -> 12-17) - see `projects/active/tg-sequremail.md`
+- Name: **MTSS GitOps**, session 67 (2026-12-17 -> 12-18) - see `projects/active/mtss-gitops.md`
 - Before that: **trueidentity-proxy**, session 66 (2026-12-17)
 
-## Session 69 (2026-12-23) - hedge-fund-analysis Lv.2: Turnaround / Contrarian lens ✅ SAVED
+## Session 71 (2026-12-23 -> 12-24, parallel to 69/70) - jumio-proxy technical overview for a colleague ✅ SAVED
+1. Zul wanted to share the Jumio proxy flow + technical details with a Trustgate colleague, **without the colleague knowing about Jessy**. The June design spec was outdated; the ICD v1.1 is client-facing only.
+2. Wrote `C:\PROJECTS\DOCKER GITLAB\docker\jumio-proxy\app\jumio-proxy\docs\TECHNICAL-OVERVIEW.md` (294 lines, from the 1.16 code): flow, endpoints, code structure, security + known limitations, config, CI/CD/nginx, operations. No credentials, no assistant/AI mention (verified by grep).
+3. Old spec: marked SUPERSEDED.
+
+### Pending / Next
+- Zul: commit the 2 doc files to `trustgate/jumio-proxy` (offered; leave his own `.gitlab-ci.yml` edit out) - or just share the .md.
+- Zul: decide whether the "Known limitations" table stays in the copy he shares.
+
+## Session 69 (2026-12-23 -> 12-29) - hedge-fund-analysis Lv.2 Turnaround lens + Lv.3 Thematic Catalyst Screen ✅ SAVED
 1. Zul asked which trading skills Jessy has: position-size-calculator (Lv.3), moomoo-api-trading (Lv.1.2), hedge-fund-analysis (Lv.1), plus the external equity-analyst-report plugin.
 2. Zul shared a turnaround value-investing concept from a ~20-year market veteran in a WhatsApp group. Saved into `hedge-fund-analysis` -> **Lv.2**: mandatory gate (company publicly addresses the issue + changes strategy), 7-check Turnaround Scorecard, stages Problem -> Acknowledged -> Executing -> Proven -> Re-rated, milestone-based staged buying, exit when the thesis breaks, value-trap red flags, survivorship-bias caveat. Source examples: Nike, TIME dotCom, Astro, Pos Malaysia, AAGB (= AirAsia, Zul confirmed). Examples are unverified, not recommendations.
 3. Zul: knowledge only. Do not apply it to his equity (allocation question removed from the skill).
 4. Also committed in this save: ICD v1.1 note in `projects/active/trueidentity-proxy.md` (written earlier on 2026-12-23).
+5. 2026-12-28: Zul shared a "Super El Niño: kaunter Bursa yang boleh dapat catalyst" post (data as of 27 Dec 2026; RHB, UOB KH, Kenanga, MBSB, MPOB). Saved as `hedge-fund-analysis` **Lv.3 Thematic Catalyst Screen**: 6-step method (event -> transmission chain + lag -> shock assumption per forecast house -> earnings sensitivity -> adjusters -> tiers + risks), plantation sensitivity formula, adjuster table, risk checklist; the 16-counter El Niño list kept as an unverified worked example. Knowledge only.
+6. The 2026-12-29 save also committed uncommitted files from parallel sessions 70-72 (tg-sequremail, jumio-proxy, project-list, tgca archived, new filetoolbox.md).
 
 ### Pending / Next
 - If the veteran runs a live session on this topic, Zul may bring notes -> hedge-fund-analysis Lv.3.

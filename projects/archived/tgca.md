@@ -4,7 +4,8 @@
 ## Project Overview
 - **Type**: Web App
 - **Client**: Internal (Trustgate Sdn Bhd)
-- **Period**: 2026-05-25 - Active
+- **Period**: 2026-05-25 - Archived (LRU) 2026-12-28
+- **Status**: Archived (LRU) - 2026-12-28, pushed out by FileToolbox
 - **Tech Stack**: Spring Boot (Java) + MySQL
 - **Completion**: 0% (not yet studied)
 - **Duration**: 0 min
