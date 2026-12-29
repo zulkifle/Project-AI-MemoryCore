@@ -5,19 +5,19 @@
 - **Type**: Integration (DevOps / CI-CD)
 - **Client**: Internal (Trustgate)
 - **Period**: 2026-12-16 - Active
-- **Tech Stack**: WildFly 18 + Java 8, prebuilt WARs (pilot 68, prod 44) + GitLab CI (buildkit rootless) + Nexus + trustgate/gitops + Argo CD
-- **Completion**: 75% (pilot live on Nexus via the MTSS repo CI; prod not moved yet)
-- **Duration**: ~10 hours
+- **Tech Stack**: WildFly 18 + Java 8, prebuilt WARs (pilot 68, prod 44) + GitLab CI (buildkit rootless) + Nexus + trustgate/gitops + Argo CD; base image `mtss-base` (OS packages) + thin pilot image (COPY only)
+- **Completion**: 80% (pilot live on Nexus via the MTSS repo CI, Faris releases WARs himself, mtss-base speeds up builds; prod not moved yet)
+- **Duration**: ~13 hours
 - **Due Date**: TBD
 
 ## Current Status
-- **Last Session**: 2026-12-17 -> 12-18 - pilot LIVE on Nexus (`mtss-pilot:1.71-42fbf129`); VERSION file dropped, tag = `<pipeline no>-<short sha>`; DR replicas commit ready
-- **Next Steps** (Zul pushes, Jessy verifies read-only):
-  1. gitops: `git push origin 5025ac4:master` (mtss prod 1 replica on DR; DC unchanged, no restart)
-  2. MTSS repo: `git push origin b6b4343:master` (pushes `4009597` README, `befa5e1`, `b6b4343` drop VERSION). Triggers a pipeline: pilot redeploys once with the same WARs, tag like `15-<sha>`
-  3. Jessy checks pipeline, pod 1/1, Argo Synced + Healthy, 67/68 WARs (needs the 6443 tunnel), then sends Faris the 4-step WAR update procedure in Malay (pull, replace WAR, add + commit, push)
-  4. Uncommitted edit in MTSS `docker/README.md` (line "There is no version file to edit." removed) - ask Zul if it is his
-  5. Prod (when Zul is ready): `docker/prod` + prod jobs in the MTSS repo (`when: manual`, IMAGE_REPO `mtss`, ARGOCD_APP `mtss`, GITOPS_PATH `apps/mtss/prod`, 5 mount paths), Faris confirms prod WARs
+- **Last Session**: 2026-12-28 -> 12-29 - **mtss-base live**: `a46c2f4` pushed by Zul -> pipeline #8 built `mtss-base:e6aa446dbb9a` + pilot `8-a46c2f4a`; Faris then released #9 `9-7145e4bf` and #10 `10-6d326b69` (Generic_ekycApi_V4.war) on the new base. Pilot now `mtss-pilot:10-6d326b69`. Gitops `5025ac4` (DR prod 1 replica) on origin.
+- **Next Steps**:
+  1. Zul: check the `build:mtss:pilot` duration in pipeline #10 (expected ~1 min vs ~3 min before) -> record the real number
+  2. Jessy (optional, needs the 6443 tunnel): pod 1/1, Argo Synced + Healthy, WAR count on `10-6d326b69`
+  3. Zul's MTSS clone is behind 3 -> `git pull --ff-only` before any edit
+  4. Prod (when Zul is ready): `docker/prod` FROM the same `mtss-base` + prod jobs in the MTSS repo (`when: manual`, IMAGE_REPO `mtss`, ARGOCD_APP `mtss`, GITOPS_PATH `apps/mtss/prod`, 5 mount paths), Faris confirms prod WARs. A base change then hits pilot and prod -> always via pilot first
+  5. Jumio ICD: ask whether to bump to v1.2 + Revision History row (userId description changed, still v1.1)
 - **Known Issues**:
   - The test CRL server is down (pilot updater now runs in the background; infra to restore it)
   - `mobilePKIpilotEcc256v2.war` fails to deploy (JBWS024109, Metro WS-TX vs JBossWS) - likely pre-existing, ask Faris
@@ -28,6 +28,17 @@
   - MTSS pod logs print the DB password in plaintext - never quote logs
 
 ## Session History (Last 5)
+
+### 2026-12-18 -> 12-29 - Faris releases himself; mtss-base image makes WAR builds fast (session 67 continued)
+- **Changes**:
+  - Zul pushed MTSS `b6b4343` (no VERSION, pilot `6-b6b4343a`) and gitops `5025ac4` (via merge `cd4d768`; DC/DR kustomize verified). Faris released `7-6021e040` himself with the README procedure.
+  - Pasted build failure `failed to unmount ... device or resource busy` = transient buildkit runner issue -> Retry (now a README row).
+  - Jumio proxy ICD (docx, ATX docx, md): `userId` description -> "Applicant's MyKad number, e.g. 900101-14-5678.", example updated; still v1.1.
+  - Zul: builds slow, same packages downloaded every time. Confirmed from the pipeline #7 log: `yum update` + tzdata 77.6 s, java 19.9 s, cronie/wget/vim 18 s, push 25 s (job 2:59); COPY ran before yum, so every WAR change re-ran all yum layers; fresh runner pod = no layer cache. Option A chosen over a Nexus yum/Docker Hub proxy (option C, needs DevOps, saves only download time).
+  - `a46c2f4`: `docker/base/Dockerfile` (WildFly 18 + vault.centos.org repos + yum + java 8 + cron line), `docker/pilot/Dockerfile` = `ARG BASE_IMAGE` / `FROM ${BASE_IMAGE}` + COPY only; CI job `build:mtss:base` (only on `docker/base/**` changes), tag = git tree id of `docker/base` (`rev-parse --short=12 HEAD:docker/base`, no bumping), buildkitd.toml `http/insecure` for the http Nexus pull, `--opt build-arg:BASE_IMAGE`, pilot `needs` base `optional: true, artifacts: false`; README section. Local proof: old vs new pilot image identical (267 rpm, 3128 `/opt` md5+modes, crontab, env, CMD), 3.04 GB -> 2.59 GB.
+  - Zul pushed it: pipeline #8 built `mtss-base:e6aa446dbb9a` and released `8-a46c2f4a` (proves the buildkit http pull); Faris #9 + #10 released within a minute of his commits on the same base.
+  - Explained: base is pushed only when `docker/base` changes; keep-3 cleanup never touches `mtss-base`; adding a JDK = edit `docker/base/Dockerfile`, local `docker build` test, push -> new base tag + pilot rebuild; WildFly follows `JAVA_HOME`, not just an installed JDK; revert brings back the old tag without a rebuild.
+- **Time Spent**: ~180 min
 
 ### 2026-12-17 -> 12-18 - Pilot live on Nexus via the MTSS repo CI (session 67)
 - **Changes**:
@@ -52,10 +63,10 @@
 
 ## Technical Notes
 - **Repositories**: trustgate/MTSS (`C:\PROJECTS\MTSS\Development\MTSS`, master; `docker/pilot` = build context, root `.gitlab-ci.yml`, `docker/README.md`), trustgate/gitops (`C:\PROJECTS\DOCKER GITLAB\gitops`, `apps/mtss/{pilot,prod}`, `argocd-config/base/app-mtss*.yaml`, `cluster-DR` patch), trustgate/docker (`docker\mtss` kept for MariaDB; CI reverted)
-- **Pipeline**: build (sparse fetch -> buildkit -> Nexus DC `mtss-pilot:<pipeline no>-<sha>`) -> release (sed gitops image line with digest, wait Argo Synced + Healthy, keep newest 3 tags). Trigger: master + `changes: docker/pilot/**/*`, pilot release automatic
-- **Live**: pilot ns `mtss-pilot` on Nexus 1.71-42fbf129 (replicas 1); prod ns `mtss` on the old registry image 1.3 (replicas 2, 5 hostPath mounts)
+- **Pipeline**: `build:mtss:base` (only when `docker/base/**` changes; tag = git tree id of `docker/base`, now `e6aa446dbb9a`) -> `build:mtss:pilot` (sparse fetch of `docker/pilot` + `docker/base` -> buildkit FROM `mtss-base:<tree id>` -> Nexus DC `mtss-pilot:<pipeline no>-<sha>`) -> release (sed gitops image line with digest, wait Argo Synced + Healthy, keep newest 3 `mtss-pilot` tags). Trigger: master + `changes: docker/pilot/**/*` or `docker/base/**/*`, pilot release automatic
+- **Live**: pilot ns `mtss-pilot` on Nexus `10-6d326b69` (replicas 1, 2026-12-29); prod ns `mtss` on the old registry image 1.3 (replicas 2 DC / 1 DR, 5 hostPath mounts)
 - **Reference (read only)**: pkiws repo `.gitlab-ci.yml`; gitops `apps/ecourt`, `apps/einvoice`
-- **Skill**: `trustgate-docker-repo-cicd` (Lv.2); concepts in `trustgate-gitops-cicd`
+- **Skill**: `trustgate-docker-repo-cicd` (Lv.3); concepts in `trustgate-gitops-cicd`
 
 ---
-**Last Updated**: 2026-12-18 | **Position**: #1/10 Active
+**Last Updated**: 2026-12-29 | **Position**: #1/10 Active

@@ -58,6 +58,8 @@ Prebuilt WARs are **committed in git**, like pkiws' legacy `pkiws.war`. A CI art
 | Huge repo? | MTSS pack is 6.5 GiB. The build job uses `GIT_STRATEGY: none` and fetches only `docker/<env>` at the commit (sparse + `--depth 1` + `--filter=blob:none` with `CI_JOB_TOKEN`): ~16 MB, ~14 s |
 | Why does a push restart pilot? | Pilot release is automatic on any change under `docker/pilot/`. Prod release = manual ▶ |
 | Manual `kubectl set image`? | Reverted by Argo CD selfHeal. Change git instead |
+| Why is every build slow / downloads the same packages? | The runner is a fresh pod per job (no layer cache), and the old Dockerfile ran `yum update` + installs on every build (MTSS: ~2 min of 3). Fix = **base image** (see *Base image* below), not a cache |
+| When is the base pushed to Nexus? | Only when a push changes `docker/base/`. Its tag = git tree id of that folder, so it never needs bumping and a `git revert` brings back the old tag without a rebuild. Keep-3 cleanup only touches `<app>-<env>` repos, never `<app>-base` |
 
 ---
 
@@ -93,6 +95,20 @@ Two templates, `.build-image` and `.release-gitops`; each env is a short job pai
 - [ ] YAML parse check (`python -c "import yaml…"`)
 - [ ] Local proof: simulate the CI sparse fetch of the commit → `docker build` → inspect with `docker run --rm --entrypoint sh` (WAR count, dirs). **Never start the app** (config points at real DBs/services). Remove the test image
 
+### Step 3b: Base image (OS packages once, WARs on top)
+Do this when the env Dockerfile installs packages (yum/apt, JDK, cron, tzdata) before or after copying WARs. MTSS proof: pipeline #7 log = `yum update` 78 s + java 20 s + tools 18 s of a 2:59 job.
+- [ ] `docker/base/Dockerfile`: `FROM` the app server image + repo fixes (CentOS 7 → `vault.centos.org`) + all package installs in **one** `RUN` ending with `yum clean all && rm -rf /var/cache/yum` + timezone + anything that does not depend on the WARs (crontab line)
+- [ ] `docker/<env>/Dockerfile`: `ARG BASE_IMAGE` / `FROM ${BASE_IMAGE}` + COPY + env + chmod + CMD only. Comment the local build: `docker build --build-arg BASE_IMAGE=<registry>/<app>-base:<tag> .`
+- [ ] CI build template:
+  - sparse set `"$APP_DIR" docker/base`; `BASE_TAG=$(git -C src rev-parse --short=12 HEAD:docker/base)`; `BASE_IMAGE=$REGISTRY/<app>-base:$BASE_TAG`
+  - `APP_DIR = docker/base` → `TAG=$BASE_TAG` (skip the WAR check), else the usual `<pipeline no>-<sha>`
+  - `--opt build-arg:BASE_IMAGE=$BASE_IMAGE`
+  - **http Nexus pull**: `registry.insecure=true` in `--output` covers the push only. For the `FROM` pull write `~/.config/buildkit/buildkitd.toml` with `[registry."<host:port>"] http = true, insecure = true` and add `--config=$HOME/.config/buildkit/buildkitd.toml` to `BUILDKITD_FLAGS`
+- [ ] Job `build:<app>:base` (`extends: .build-image`, `APP_DIR: docker/base`, `IMAGE_REPO: <app>-base`, `changes: [docker/base/**/*]`); env build jobs get `needs: [{job: "build:<app>:base", optional: true, artifacts: false}]` (no dotenv leak) and `docker/base/**/*` in their `changes`
+- [ ] Local proof: build old and new env images from the same commit and compare `rpm -qa`, md5 + modes of every file under `/opt`, `/etc/crontab`, localtime, `java -version`, `docker inspect` Env/Cmd/ExposedPorts/User → identical except timestamps
+- [ ] README: base section + failure row `<app>-base:<id>: not found` → change anything in `docker/base/` and push
+- Changing the base (e.g. add a JDK): edit `docker/base/Dockerfile`, `docker build` it locally, push → base job then env job then release. An installed JDK is not used by WildFly unless `JAVA_HOME` changes too. Once prod shares the base, a base change hits both → pilot first
+
 ### Step 4: Gitops — adopt the running app (two commits, never one)
 - [ ] `git pull --rebase origin master`
 - [ ] Commit 1: `apps/<app>/<env>/deployment.yaml` = live manifest **unchanged** + `argocd-config/base/app-<app>[-pilot].yaml` + line in `base/kustomization.yaml`. Prove: `kubectl -n <ns> diff -f` exit 0, `kubectl kustomize argocd-config/cluster-DC` and `cluster-DR` build
@@ -113,6 +129,7 @@ Two templates, `.build-image` and `.release-gitops`; each env is a short job pai
 3. `git status` → only the expected files
 4. `git add docker/<env>` → `git commit -m "..."` → `git push origin master`
 5. Watch the pipeline: build, then release prints `... is running ...:<pipeline no>-<sha>`
+- Transient `failed to unmount ... device or resource busy` in the build = runner hiccup → Retry
 - Config baked in the image: same as a WAR. Config on hostPath mounts: edited on the node (DevOps), no build
 - Rollback: `git revert` the bad commit + push (rebuild), or DevOps reverts the gitops release commit (newest 3 tags kept)
 
@@ -133,6 +150,7 @@ Two templates, `.build-image` and `.release-gitops`; each env is a short job pai
 
 ## Skill Level
 
+**Lv.3** (2026-12-29) — MTSS base image: `docker/base` → `mtss-base:<tree id>` built only on base changes, pilot = FROM base + COPY; buildkitd.toml for the http Nexus pull; old vs new image proven identical (267 rpm, 3128 files), 3.04 → 2.59 GB. Live: pipeline #8 built base + released, then the WAR owner (Faris) released #9 and #10 on it by himself.
 **Lv.2** (2026-12-18) — first real releases (MTSS pilot): build moved from trustgate/docker to the app repo (docker repo push reverted); sparse/shallow/blobless fetch for a 6.5 GiB repo; Nexus DC only; 1.70 CrashLoop from a foreground CRL `wget` without timeout → background fix → **1.71 live, 67/68 WARs**; tag `<pipeline no>-<sha>`, VERSION file dropped; DR replica patch needs a `kustomization.yaml` in the app folder; lesson on sha-scoped pushes. Prod not moved yet.
 **Lv.1+** (2026-12-17) — pilot first: CI templates, pilot/prod commit ordering, `.gitkeep` for empty dirs, runtime/personal-data exclusions, live-drift re-check.
 **Lv.1** (2026-12-16) — from MTSS prod in the docker repo: `.gitignore` whitelist, root CI (DC + DR, manual release), gitops adoption with clean `kubectl diff`, local `docker build` of the committed tree.

@@ -2,21 +2,25 @@
 *Temporary working memory - resets each session, provides recap when AI restarts*
 
 ## Active Project
-- Name: **LH Tools** (renamed from FileToolbox 2026-12-29) - Started: 2026-12-28 (session 72)
-- Details: `projects/active/lh-tools.md`, repo `C:\repos\LHTools`
-- Context: portable single-exe Windows tool for Zul's wife to compress PDF files; .NET 9 WPF + WPF-UI + PDFsharp 6.2.4 (last MIT), modular `IToolModule`. **v1.0.0 built 2026-12-29**: `C:\repos\LHTools\publish\LHTools.exe` (59.9 MB), 12 tests pass, UI checked with real PDFs (Medium: bill -35%, report -24%, signed skipped). Local commits `a9d7e69` / `1a7db1c` / `0b01b96` / `8e55615` (rename) / `dd224f8` (branding "LH Tools v1.0.0 by Dejul") / `3d77d64` (**v1.0.1** broken-xref repair), no remote. Current exe = v1.0.1 (15 tests pass).
-- Next: Zul tries the exe on his wife's PC -> feedback. Saved 2026-12-29 (session 73).
+- Name: **MTSS GitOps** - session 67 continued (2026-12-18 -> 12-29), saved 2026-12-29
+- Details: `projects/active/mtss-gitops.md`, repo `C:\PROJECTS\MTSS\Development\MTSS` (trustgate/MTSS)
+- Context: pilot on Nexus via the MTSS repo CI; **mtss-base live** (`a46c2f4`, base `mtss-base:e6aa446dbb9a`), pilot now `10-6d326b69` (Faris releases WARs himself). Prod still on the old registry.
+- Next: Zul checks the pilot build time of pipeline #10; prod move when Zul is ready (FROM the same base).
 
-## Session 73 (2026-12-29) - LH Tools v1.0.1: broken-xref PDFs now compress ✅ SAVED
-1. Zul: a scanned 11-page letter in Downloads failed with "Could not read this PDF". Log: PDFsharp "Unexpected character ... in PDF stream" at position 888608.
-2. Root cause: the file is NOT digitally signed (no /Sig; the signature is part of the scan image). Its xref table is broken: `startxref` points into JPEG data, object offsets are wrong (some `0`). Adobe/browsers repair this silently; PDFsharp 6.2 does not.
-3. Fix `3d77d64`: new `Engine/XrefRepair.cs` - on a non-password open failure, scan for `N G obj` headers (skip stream data via direct /Length or `endstream`), append a fresh xref + trailer (Root/Info) to an in-memory copy, reopen. Original still never written; output is a clean PDF. New test `Broken_xref_table_is_rebuilt_and_file_is_compressed` (`TestPdfs.BreakXref`). 15/15 pass.
-4. Real file (copy in scratchpad, deleted after): 10.6 MB -> Light 5.5 / Medium 3.6 / Strong 2.3 MB, all 11 pages, page 1 visually checked.
-5. Version 1.0.1 (`Directory.Build.props`); Zul closed the running app, `build.ps1` rebuilt `publish\LHTools.exe` (59.9 MB, FileVersion 1.0.1.0).
+## Session 67 continued (2026-12-18 -> 12-29) - MTSS: Faris self-release, Jumio ICD userId, mtss-base image ✅ SAVED
+1. Zul pushed MTSS `b6b4343` (no VERSION, release `6-b6b4343a`) and gitops `5025ac4` (DR prod 1 replica, via merge `cd4d768`). Faris released `7-6021e040` with the README procedure. Jessy wrongly said `5025ac4` was not pushed (stale fetch) - re-checked, it was.
+2. Build failure `failed to unmount ... device or resource busy` = transient buildkit runner issue -> Retry.
+3. Jumio proxy ICD v1.1 (2 docx + md in `docker\jumio-proxy\`): `userId` = "Applicant's MyKad number, e.g. 900101-14-5678." (no format check in code, so no "12 digits"). Version bump to v1.2 not answered.
+4. Zul: builds slow, same packages every time. Log confirmed ~2 min of yum per build (COPY before yum, no runner cache). Option A: `mtss-base` image (`a46c2f4`): base built only when `docker/base` changes, tag = tree id, pilot Dockerfile = FROM base + COPY. Local proof: images identical, 450 MB smaller. Zul pushed: pipeline #8 built the base + released `8-a46c2f4a`; Faris #9, #10 on the same base.
+5. Explained: base goes to Nexus only on `docker/base` changes; keep-3 cleanup only touches `mtss-pilot`; adding a JDK = edit base Dockerfile, test locally, push (WildFly follows `JAVA_HOME`).
 
 ### Pending / Next
-- Zul re-tests the letter in the real app, then copies v1.0.1 to his wife's PC.
-- Limit: PDFs whose objects sit inside object streams with a broken xref stream still show "Could not read" (rare).
+- Zul: build time of `build:mtss:pilot` in pipeline #10; `git pull --ff-only` (clone behind 3).
+- Jumio ICD v1.2 + Revision History row? Faris Malay procedure (he already self-releases). Infra: test CRL server. Faris: `mobilePKIpilotEcc256v2.war` JBWS024109. Fakrul: DR secret + hostPath dirs. PDPA files in the MTSS repo. Prod move.
+
+## Previous Active Project (before MTSS)
+- Name: **LH Tools** (renamed from FileToolbox 2026-12-29), session 72 - saved 2026-12-29
+- Details: `projects/active/lh-tools.md`, repo `C:\repos\LHTools`; v1.0.0 exe built, next: Zul tests on his wife's PC.
 
 ## Session 72 (2026-12-28 -> 12-29) - LH Tools (was FileToolbox): portable PDF compressor ✅ SAVED
 1. Zul asked for a .NET PDF compression tool as a single .exe (like ImportCertTester), modular for future functions, attractive and light, for his wife (non-technical user). Brainstorming skill: engine PDFsharp (MIT) over Ghostscript/iText (AGPL); self-contained exe (Zul declined the 4 MB .NET Framework 4.8 option); WPF + WPF-UI; .NET 9 (SDK already on the PC, instead of .NET 10); English UI.
