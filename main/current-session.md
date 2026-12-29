@@ -4,7 +4,7 @@
 ## Active Project
 - Name: **LH Tools** (renamed from FileToolbox 2026-12-29) - Started: 2026-12-28 (session 72)
 - Details: `projects/active/lh-tools.md`, repo `C:\repos\LHTools`
-- Context: portable single-exe Windows tool for Zul's wife to compress PDF files; .NET 9 WPF + WPF-UI + PDFsharp 6.2.4 (last MIT), modular `IToolModule`. **v1.0.0 built 2026-12-29**: `C:\repos\LHTools\publish\LHTools.exe` (59.9 MB), 12 tests pass, UI checked with real PDFs (Medium: bill -35%, report -24%, signed skipped). Local commits `a9d7e69` / `1a7db1c` / `0b01b96` / `8e55615` (rename), no remote.
+- Context: portable single-exe Windows tool for Zul's wife to compress PDF files; .NET 9 WPF + WPF-UI + PDFsharp 6.2.4 (last MIT), modular `IToolModule`. **v1.0.0 built 2026-12-29**: `C:\repos\LHTools\publish\LHTools.exe` (59.9 MB), 12 tests pass, UI checked with real PDFs (Medium: bill -35%, report -24%, signed skipped). Local commits `a9d7e69` / `1a7db1c` / `0b01b96` / `8e55615` (rename) / `dd224f8` (branding "LH Tools v1.0.0 by Dejul"), no remote.
 - Next: Zul tries the exe on his wife's PC -> feedback. Saved 2026-12-29.
 
 ## Session 72 (2026-12-28 -> 12-29) - LH Tools (was FileToolbox): portable PDF compressor ✅ SAVED
@@ -13,6 +13,7 @@
 3. Built v1.0.0 in `C:\repos\LHTools` (4 local commits, no remote): engine + 12 tests, WPF shell with auto-discovered modules, Compress PDF page, `build.ps1` -> `publish\LHTools.exe` 59.9 MB, README "Add a new tool". Tested via UI Automation + PrintWindow on real PDFs.
 4. Found: **PDFsharp 6.5+ is AGPL with a runtime licence check** -> pinned 6.2.4 (memory `reference_pdfsharp_licence`). Startup ~4-5 s on this busy PC = WPF baseline (empty WPF app ~3.8 s).
 5. Zul renamed the app to **LH Tools** (generic name for future tools) -> commit `8e55615`.
+6. Branding added: "LH Tools v1.0.0 / by Dejul" (sidebar, About, exe Properties; © 2026 Dejul) -> commit `dd224f8`. Saved.
 
 ### Pending / Next
 - Zul copies `LHTools.exe` to his wife's PC and tries real files; tweak on feedback.

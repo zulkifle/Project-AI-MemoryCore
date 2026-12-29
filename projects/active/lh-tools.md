@@ -13,7 +13,7 @@
 ## Current Status
 - **Last Session**: 2026-12-29 - v1.0.0 implemented, tested, single exe built
 - **Exe**: `C:\repos\LHTools\publish\LHTools.exe` (59.9 MB, portable, runs from any folder). Rebuild: `build.ps1` (tests then publish)
-- **Repo**: local git `master`, commits `a9d7e69` (spec) -> `1a7db1c` (engine + tests) -> `0b01b96` (shell + page + build + README) -> `8e55615` (rename to LH Tools). No remote.
+- **Repo**: local git `master`, commits `a9d7e69` (spec) -> `1a7db1c` (engine + tests) -> `0b01b96` (shell + page + build + README) -> `8e55615` (rename to LH Tools) -> `dd224f8` (branding by Dejul). No remote.
 - **Next Steps**: Zul copies the exe to his wife's PC and tries real files; feedback -> tweaks. Optional later: .NET 10 (one line in `Directory.Build.props`), new modules (Merge/Split PDF, image resize) via README "Add a new tool".
 - **Known Issues**: startup ~4-5 s on Zul's busy PC (empty WPF app = ~3.8 s there; ReadyToRun gave no gain). 1-bit CCITT scans and CMYK images are not downsampled (by design).
 
@@ -27,6 +27,7 @@
 | 6 | PDFsharp version | **pinned `[6.2.4]`** (2026-12-29) | 6.5.0+ is AGPL-3.0 with a runtime licence check (`PdfSharpLicenseException`); 6.2.4 = last MIT |
 | 7 | Compression rules (Zul) | only resolution changes; JPEG stays JPEG q90, lossless stays Flate; small images untouched; text-only PDFs still get lossless stream recompression | Zul: content must not change, images must not get blurry |
 | 8 | UI language | English | Zul's choice |
+| 10 | Branding | "LH Tools v1.0.0 / by Dejul" in sidebar + Settings About; exe Properties: Company Dejul, © 2026 Dejul. Single source `Directory.Build.props` (bump `Version` per handed-out build) | Zul asked for "trademark by Dejul, version, tool name" (in-app credit, not a registered trademark) |
 | 9 | Name | **LH Tools** (code `LHTools`, exe `LHTools.exe`, data `%LOCALAPPDATA%\LHTools`), renamed from FileToolbox 2026-12-29 | Zul: "FileToolbox" too narrow for future tools; LH = his wife's initials |
 | 5 | Modularity | Modules compiled into the exe, discovered via `IToolModule` | Runtime plugin DLLs would break the single-exe goal |
 
@@ -43,6 +44,10 @@ LHTools.sln
 - Engine separated from UI (testable without the app).
 
 ## Session History (Last 5)
+
+### 2026-12-29 - Branding "by Dejul"
+- **Changes**: `AppInfo` reads Product/Version/Company/Copyright from the assembly; sidebar footer "LH Tools v1.0.0 / by Dejul", Settings About card, exe Properties > Details; `IncludeSourceRevisionInInformationalVersion=false`; 2 tests (14 total). Commit `dd224f8`.
+- **Time Spent**: ~20 min
 
 ### 2026-12-29 - Renamed to LH Tools
 - **Changes**: folder `C:\repos\LHTools`, solution/projects/namespaces/exe/module prefix/data folder/README/spec renamed (commit `8e55615`); rebuilt (12 tests pass, 59.9 MB), smoke-tested. Old `%LOCALAPPDATA%\FileToolbox` test data removed.
