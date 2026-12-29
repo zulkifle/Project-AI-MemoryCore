@@ -6,7 +6,7 @@
 
 | Pos | Project | Last Modified | Due Date | Completion | Status |
 |-----|---------|--------------|----------|------------|--------|
-| 1 | **[FileToolbox](./active/filetoolbox.md)** (portable PDF compress + modular file tools) | 2026-12-28 | 2026-12-28 | 0% | Created 2026-12-28. .NET 10 WPF single exe, PDFsharp engine, modular `IToolModule`; design section 1 approved, sections 2-4 next. |
+| 1 | **[LH Tools](./active/lh-tools.md)** (was FileToolbox; portable PDF compress + modular tools for LH) | 2026-12-29 | 2026-12-28 | 95% | **v1.0.0 built 2026-12-29**: `C:\repos\LHTools\publish\LHTools.exe` (59.9 MB portable; renamed from FileToolbox). .NET 9 WPF + WPF-UI, PDFsharp 6.2.4 (last MIT), modular `IToolModule`; 12 tests; real PDFs -24..-35% at Medium. Next: Zul tests on his wife's PC. |
 | 2 | **[TG SeQureMail](./active/tg-sequremail.md)** (now MyTrustMail) | 2026-12-24 | TBD | Phase 1 ~99% / BRS ~75% | Session 70 (12-21 → 12-24): **BRS 1.0.2 rows 5/2/4/3/6/7 pushed to master `c9c3ea7`** → pilot (key-api 1.16, admin 1.20, ext 1.0.4, Outlook 1.0.5; DB custody); Internal Only default OFF. Chrome 1.0.4 submitted; Edge + Firefox pending (2FA phone). HSM worktree: S2 end-to-end system test PASSED, LunaCustodyIT 11/11; later = persistent HSM objects alongside SKS (PQC probe first); HSM merge → V33, ext 1.0.5, Outlook 1.0.6. |
 | 3 | **[trueidentity-proxy](./active/trueidentity-proxy.md)** (TrueStack TrueIdentity eKYC) | 2026-12-21 | TBD | 80% | **1.04 live on pilot** (2026-12-21): per-project TrueStack account `projects.<id>.truestack` (each client has its own key + whsec; adacash TEMP on Digicap's), Secret restructured + applied, eKYC test OK. Earlier: ICD v1.0, 1.01 required user details, 1.02 projectId, 1.03 userId = MyKad. Next: gitops drop shared TRUESTACK_* env then Secret keys, rotate exposed keys, TrueStack support email (front image 404), DR, prod. |
 | 4 | **[MTSS GitOps](./active/mtss-gitops.md)** (MTSS pilot + prod -> MTSS repo CI + Nexus + Argo CD) | 2026-12-18 | TBD | 75% | Session 67 (12-17 -> 12-18): build moved to trustgate/MTSS repo (docker repo reverted); **pilot LIVE on Nexus** `mtss-pilot:1.71-42fbf129` (CRL updater moved to background). Local, awaiting Zul push: MTSS `b6b4343` (no VERSION, tag `<pipeline no>-<sha>`, README) + gitops `5025ac4` (prod 1 replica on DR). Next: verify after push, Faris procedure, prod. Skill Lv.2. |
@@ -32,4 +32,4 @@
 ---
 ## System Status
 - **Total Projects**: 17 (10 active + 7 archived)
-- **Last Updated**: 2026-12-28 - new project FileToolbox (#1); TGCA auto-archived (LRU)
+- **Last Updated**: 2026-12-29 - LH Tools (was FileToolbox) v1.0.0 built + renamed (#1); TGCA auto-archived (LRU) 2026-12-28

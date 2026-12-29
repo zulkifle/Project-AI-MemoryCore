@@ -2,11 +2,23 @@
 *Temporary working memory - resets each session, provides recap when AI restarts*
 
 ## Active Project
-- Name: **FileToolbox** - Started: 2026-12-28 (session 72)
-- Details: `projects/active/filetoolbox.md`, repo `C:\repos\FileToolbox`
-- Context: portable single-exe Windows tool for Zul's wife to compress PDF files; .NET 10 WPF + WPF-UI + PDFsharp 6, modular `IToolModule`. Brainstorming: decisions 1-5 + design section 1 approved; next = sections 2-4 -> spec -> build. Due today.
+- Name: **LH Tools** (renamed from FileToolbox 2026-12-29) - Started: 2026-12-28 (session 72)
+- Details: `projects/active/lh-tools.md`, repo `C:\repos\LHTools`
+- Context: portable single-exe Windows tool for Zul's wife to compress PDF files; .NET 9 WPF + WPF-UI + PDFsharp 6.2.4 (last MIT), modular `IToolModule`. **v1.0.0 built 2026-12-29**: `C:\repos\LHTools\publish\LHTools.exe` (59.9 MB), 12 tests pass, UI checked with real PDFs (Medium: bill -35%, report -24%, signed skipped). Local commits `a9d7e69` / `1a7db1c` / `0b01b96` / `8e55615` (rename), no remote.
+- Next: Zul tries the exe on his wife's PC -> feedback. Saved 2026-12-29.
 
-## Previous Active Project (before FileToolbox)
+## Session 72 (2026-12-28 -> 12-29) - LH Tools (was FileToolbox): portable PDF compressor ✅ SAVED
+1. Zul asked for a .NET PDF compression tool as a single .exe (like ImportCertTester), modular for future functions, attractive and light, for his wife (non-technical user). Brainstorming skill: engine PDFsharp (MIT) over Ghostscript/iText (AGPL); self-contained exe (Zul declined the 4 MB .NET Framework 4.8 option); WPF + WPF-UI; .NET 9 (SDK already on the PC, instead of .NET 10); English UI.
+2. Zul's compression rules: content must not change and images must not get blurry -> only resolution changes (Light 200 / Medium 150 / Strong 110 DPI), JPEG stays JPEG q90, lossless stays Flate, small images untouched, text-only PDFs still get lossless recompression; show before -> after and % per file + total.
+3. Built v1.0.0 in `C:\repos\LHTools` (4 local commits, no remote): engine + 12 tests, WPF shell with auto-discovered modules, Compress PDF page, `build.ps1` -> `publish\LHTools.exe` 59.9 MB, README "Add a new tool". Tested via UI Automation + PrintWindow on real PDFs.
+4. Found: **PDFsharp 6.5+ is AGPL with a runtime licence check** -> pinned 6.2.4 (memory `reference_pdfsharp_licence`). Startup ~4-5 s on this busy PC = WPF baseline (empty WPF app ~3.8 s).
+5. Zul renamed the app to **LH Tools** (generic name for future tools) -> commit `8e55615`.
+
+### Pending / Next
+- Zul copies `LHTools.exe` to his wife's PC and tries real files; tweak on feedback.
+- Optional: .NET 10 (one line in `Directory.Build.props`), more modules (Merge/Split PDF, image resize), GitLab/GitHub remote if Zul wants one.
+
+## Previous Active Project (before LH Tools)
 - Name: **TG SeQureMail / MyTrustMail**, session 70 (2026-12-21 -> 12-24) - saved 2026-12-24
 - Details: `projects/active/tg-sequremail.md`
 - Context: BRS 1.0.2 code rows pushed to master `c9c3ea7` -> pilot (key-api 1.16, admin 1.20, ext 1.0.4, Outlook 1.0.5, DB key custody). Chrome 1.0.4 submitted; **REMIND: Edge + Firefox upload** (ZIPs ready in `seqremail\dist\`, blocked on 2FA phone). HSM branch local only (S2 system test passed); later persistent HSM objects alongside SKS.
