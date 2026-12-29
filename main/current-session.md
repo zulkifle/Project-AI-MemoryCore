@@ -4,8 +4,19 @@
 ## Active Project
 - Name: **LH Tools** (renamed from FileToolbox 2026-12-29) - Started: 2026-12-28 (session 72)
 - Details: `projects/active/lh-tools.md`, repo `C:\repos\LHTools`
-- Context: portable single-exe Windows tool for Zul's wife to compress PDF files; .NET 9 WPF + WPF-UI + PDFsharp 6.2.4 (last MIT), modular `IToolModule`. **v1.0.0 built 2026-12-29**: `C:\repos\LHTools\publish\LHTools.exe` (59.9 MB), 12 tests pass, UI checked with real PDFs (Medium: bill -35%, report -24%, signed skipped). Local commits `a9d7e69` / `1a7db1c` / `0b01b96` / `8e55615` (rename) / `dd224f8` (branding "LH Tools v1.0.0 by Dejul"), no remote.
-- Next: Zul tries the exe on his wife's PC -> feedback. Saved 2026-12-29.
+- Context: portable single-exe Windows tool for Zul's wife to compress PDF files; .NET 9 WPF + WPF-UI + PDFsharp 6.2.4 (last MIT), modular `IToolModule`. **v1.0.0 built 2026-12-29**: `C:\repos\LHTools\publish\LHTools.exe` (59.9 MB), 12 tests pass, UI checked with real PDFs (Medium: bill -35%, report -24%, signed skipped). Local commits `a9d7e69` / `1a7db1c` / `0b01b96` / `8e55615` (rename) / `dd224f8` (branding "LH Tools v1.0.0 by Dejul") / `3d77d64` (**v1.0.1** broken-xref repair), no remote. Current exe = v1.0.1 (15 tests pass).
+- Next: Zul tries the exe on his wife's PC -> feedback. Saved 2026-12-29 (session 73).
+
+## Session 73 (2026-12-29) - LH Tools v1.0.1: broken-xref PDFs now compress ✅ SAVED
+1. Zul: a scanned 11-page letter in Downloads failed with "Could not read this PDF". Log: PDFsharp "Unexpected character ... in PDF stream" at position 888608.
+2. Root cause: the file is NOT digitally signed (no /Sig; the signature is part of the scan image). Its xref table is broken: `startxref` points into JPEG data, object offsets are wrong (some `0`). Adobe/browsers repair this silently; PDFsharp 6.2 does not.
+3. Fix `3d77d64`: new `Engine/XrefRepair.cs` - on a non-password open failure, scan for `N G obj` headers (skip stream data via direct /Length or `endstream`), append a fresh xref + trailer (Root/Info) to an in-memory copy, reopen. Original still never written; output is a clean PDF. New test `Broken_xref_table_is_rebuilt_and_file_is_compressed` (`TestPdfs.BreakXref`). 15/15 pass.
+4. Real file (copy in scratchpad, deleted after): 10.6 MB -> Light 5.5 / Medium 3.6 / Strong 2.3 MB, all 11 pages, page 1 visually checked.
+5. Version 1.0.1 (`Directory.Build.props`); Zul closed the running app, `build.ps1` rebuilt `publish\LHTools.exe` (59.9 MB, FileVersion 1.0.1.0).
+
+### Pending / Next
+- Zul re-tests the letter in the real app, then copies v1.0.1 to his wife's PC.
+- Limit: PDFs whose objects sit inside object streams with a broken xref stream still show "Could not read" (rare).
 
 ## Session 72 (2026-12-28 -> 12-29) - LH Tools (was FileToolbox): portable PDF compressor ✅ SAVED
 1. Zul asked for a .NET PDF compression tool as a single .exe (like ImportCertTester), modular for future functions, attractive and light, for his wife (non-technical user). Brainstorming skill: engine PDFsharp (MIT) over Ghostscript/iText (AGPL); self-contained exe (Zul declined the 4 MB .NET Framework 4.8 option); WPF + WPF-UI; .NET 9 (SDK already on the PC, instead of .NET 10); English UI.

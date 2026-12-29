@@ -6,16 +6,16 @@
 - **Client**: Internal (personal use: Zul's wife compresses PDF files; non-technical user, so the UI must stay simple)
 - **Period**: 2026-12-28 - Active
 - **Tech Stack**: .NET 9 WPF (self-contained single-file, win-x64) + WPF-UI 4.3 (Fluent) + CommunityToolkit.Mvvm + PDFsharp 6.2.4 | no database
-- **Completion**: 95% (v1.0.0 built; Zul's own test on his wife's PC pending)
+- **Completion**: 95% (v1.0.1 built; Zul's own test on his wife's PC pending)
 - **Duration**: ~1 day (2026-12-28 -> 12-29)
 - **Due Date**: 2026-12-28 (same day; small scope)
 
 ## Current Status
-- **Last Session**: 2026-12-29 - v1.0.0 implemented, tested, single exe built
-- **Exe**: `C:\repos\LHTools\publish\LHTools.exe` (59.9 MB, portable, runs from any folder). Rebuild: `build.ps1` (tests then publish)
-- **Repo**: local git `master`, commits `a9d7e69` (spec) -> `1a7db1c` (engine + tests) -> `0b01b96` (shell + page + build + README) -> `8e55615` (rename to LH Tools) -> `dd224f8` (branding by Dejul). No remote.
+- **Last Session**: 2026-12-29 - v1.0.1: broken-xref PDFs repaired in memory before compress
+- **Exe**: `C:\repos\LHTools\publish\LHTools.exe` v1.0.1 (59.9 MB, portable, runs from any folder). Rebuild: `build.ps1` (tests then publish)
+- **Repo**: local git `master`, commits `a9d7e69` (spec) -> `1a7db1c` (engine + tests) -> `0b01b96` (shell + page + build + README) -> `8e55615` (rename to LH Tools) -> `dd224f8` (branding by Dejul) -> `3d77d64` (v1.0.1 xref repair). No remote.
 - **Next Steps**: Zul copies the exe to his wife's PC and tries real files; feedback -> tweaks. Optional later: .NET 10 (one line in `Directory.Build.props`), new modules (Merge/Split PDF, image resize) via README "Add a new tool".
-- **Known Issues**: startup ~4-5 s on Zul's busy PC (empty WPF app = ~3.8 s there; ReadyToRun gave no gain). 1-bit CCITT scans and CMYK images are not downsampled (by design).
+- **Known Issues**: startup ~4-5 s on Zul's busy PC (empty WPF app = ~3.8 s there; ReadyToRun gave no gain). 1-bit CCITT scans and CMYK images are not downsampled (by design). Broken xref + objects inside object streams = still unreadable (rare).
 
 ## Decisions (2026-12-28)
 | # | Question | Choice | Why |
@@ -44,6 +44,12 @@ LHTools.sln
 - Engine separated from UI (testable without the app).
 
 ## Session History (Last 5)
+
+### 2026-12-29 - v1.0.1 broken-xref repair
+- **Problem**: a scanned letter (from a scanner/phone app) -> "Could not read this PDF"; PDFsharp "Unexpected character in PDF stream". Not signed; `startxref` pointed into JPEG data and object offsets were wrong.
+- **Changes**: `Engine/XrefRepair.cs` (scan `N G obj`, skip streams, append fresh xref + trailer to an in-memory copy, reopen); `PdfCompressor` tries it on any non-password open failure; test + `TestPdfs.BreakXref`; Version 1.0.1. Commit `3d77d64`. 15 tests pass.
+- **Result**: real file 10.6 MB -> 3.6 MB (Medium), 11/11 pages, visually checked. Exe rebuilt after Zul closed the running app (publish\LHTools.exe is locked while the app runs).
+- **Time Spent**: ~30 min
 
 ### 2026-12-29 - Branding "by Dejul"
 - **Changes**: `AppInfo` reads Product/Version/Company/Copyright from the assembly; sidebar footer "LH Tools v1.0.0 / by Dejul", Settings About card, exe Properties > Details; `IncludeSourceRevisionInInformationalVersion=false`; 2 tests (14 total). Commit `dd224f8`.
