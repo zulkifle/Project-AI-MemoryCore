@@ -7,6 +7,16 @@
 - Context: pilot on Nexus via the MTSS repo CI; **mtss-base live** (`a46c2f4`, base `mtss-base:e6aa446dbb9a`), pilot now `10-6d326b69` (Faris releases WARs himself). Prod still on the old registry.
 - Next: Zul checks the pilot build time of pipeline #10; prod move when Zul is ready (FROM the same base).
 
+## Session 73 (2026-12-30) - CRF: pilot access to the internal HSM PQC + CRF skill Lv.4 ✅ SAVED
+1. Zul asked for a CRF so the DC cluster can reach the internal HSM PQC (office LAN, Luna NTLS port 1792). Reason on the form: the production HSM supports PQC but has max 5 partitions (Farzani), so the MyTrustMail pilot uses the internal HSM PQC.
+2. Jessy recommended all cluster nodes (pod egress = node IP); Zul chose **1 node (kvm7)** for pilot, pilot key-api to be pinned with nodeSelector; prod = separate CRF later. Cluster written as "KVM DC" on the form.
+3. Final CRF = Simple style, Note removed by Zul: `C:\PROJECTS\SEQURE MAIL\Documentation\CRF\CRF_2026-12-30_HSM-Access-KVM-DC.txt` (outside this repo; IPs stay there).
+4. Skill `infra-change-request-form` -> **Lv.4**: txt output in `<project>\Documentation\CRF\`, no hard line wraps, style asked every time (1. Details / 2. Simple), no AI mention/secrets, OPEN ITEMS in the file. Zul asked NOT to keep the firewall-rule convention or the "KVM DC" naming in the skill (removed).
+
+### Pending / Next
+- CRF: confirm route/VPN DC <-> office, planning date/time, then Zul submits.
+- After approval: Farzani registers the kvm7 node as a Luna client (nonprod partition); add nodeSelector kvm7 to the pilot key-api deployment in gitops.
+
 ## Session 67 continued (2026-12-18 -> 12-29) - MTSS: Faris self-release, Jumio ICD userId, mtss-base image ✅ SAVED
 1. Zul pushed MTSS `b6b4343` (no VERSION, release `6-b6b4343a`) and gitops `5025ac4` (DR prod 1 replica, via merge `cd4d768`). Faris released `7-6021e040` with the README procedure. Jessy wrongly said `5025ac4` was not pushed (stale fetch) - re-checked, it was.
 2. Build failure `failed to unmount ... device or resource busy` = transient buildkit runner issue -> Retry.

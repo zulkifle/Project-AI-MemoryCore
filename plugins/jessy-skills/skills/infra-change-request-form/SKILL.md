@@ -104,19 +104,6 @@ Second documented pattern: a change Zul's team executes with prepared scripts (n
 - **Activities** follow the guide's order: precheck → snapshot → change → verify per node → post-check → cleanup after a week.
 - **Duration** = script runtime plus buffer for verify/rollback (1.5-2 h of work → "2-3 hours"); Time = "after office hours / maintenance window".
 
-### Other Change Type: Firewall / Network Access Rule (KVM DC → HSM PQC, 2026-12-30)
-
-Third documented pattern: open network access from cluster pods to an internal system that sits on another network (first case: the 4 KVM DC cluster nodes → the HSM PQC appliance on the office LAN, TCP 1792 Luna NTLS, for an app that keeps keys in the HSM; real IPs are in the filed txt, not here). On the form, write the cluster name as "KVM DC", not "KVM7DC".
-
-- **Source = every node of the cluster, not the pod IP and not one node.** Pod egress leaving the cluster is SNATed to the IP of the node the pod runs on (RKE2/Canal default), so the firewall only ever sees node IPs. Pods move on drain/reboot/maintenance, so a rule for one node breaks the service the first time the pod is rescheduled. Pinning the pod to one node with `nodeSelector` makes that node a single point of failure: only suggest it if security refuses all nodes, and say so in Impact.
-- **Purpose** names: every source node + IP, the destination system + IP, protocol/port with its name (e.g. "TCP 1792 (Luna NTLS)"), the service that needs it, and **what is NOT requested** (direction = outbound only; no inbound to the cluster; no admin ports such as SSH/22).
-- **Reason**: what is moving onto the target system and why (BRS FR numbers if any), what has already been proven (e.g. tested from a PC on the office network), and the SNAT/rescheduling sentence that justifies all nodes.
-- **Impact**: "No expected service downtime" (an added rule); Risk = **Low** when the rule is narrow (n source IPs, 1 destination IP, 1 port); failure mode = pods on nodes without access cannot reach the target, so the feature is not enabled.
-- **Note**: cross-network path (DC subnet ↔ office subnet) marked `[confirm]` until the route/VPN is known; any target-side setup that is NOT part of the firewall change (e.g. HSM client registration + partition assignment by the HSM administrator); whether the traffic is encrypted.
-- **Activities**: confirm path → add stateful rule (exact sources, destination, port) → apply on every firewall in the path (DC and office side) → verify from each node (`nc -zv <ip> <port>`) → verify from a test pod → record the rule ID/name.
-- **Duration**: 30–60 minutes.
-- Ask before drafting: which services/namespaces, which environments (pilot only or prod too — if prod is on another cluster, put its node IPs in the same CRF), whether the route between the networks already exists, and the port list. Side question for the target's owner (not on the form): Luna client registration by IP binds to the source IP, so register by hostname/STC or one client per node.
-
 ### Reason Variants Seen So Far
 
 The "why" for a NAS mount tends to fall into one of these — ask which applies, and ask for the exact local path and file names before drafting, don't assume:
@@ -276,8 +263,6 @@ Leave out the OPEN ITEMS section and set Status to `READY TO SUBMIT` when nothin
 | Migrating config off a single server (like mtidverchecker) | Name the exact current local path in Reason — that's what makes the "why now" concrete |
 | Reason/Planning Date not yet known | Leave as `TBC` (matches the real form's own convention) rather than inventing a placeholder |
 | User asks to fill approval names or Section 2 | Decline — explain those are handled via the signing platform / by infra after completion, not something to draft |
-| Firewall rule for pods: "all nodes or just one?" | Recommend all nodes (pod egress = node IP via SNAT; pods reschedule). One node only with `nodeSelector` pinning, and record the single-point-of-failure risk in Impact |
-| Target system is on another network (office LAN vs DC) | Mark the route/VPN `[confirm]` in Note. Add "confirm network path" as Activity 1 and "apply on every firewall in the path" |
 | Dejul answers open items later | Update the same `.txt` file, remove resolved `[confirm]` tags, and flip Status to `READY TO SUBMIT` when the OPEN ITEMS list is empty |
 
 ---
@@ -287,4 +272,4 @@ Leave out the OPEN ITEMS section and set Status to `READY TO SUBMIT` when nothin
 - **Lv.1** — Base: 7-section CRF template with an invented "Description of Change" field, NFS Mount convention, inline-output-only default. (Origin: 2026-08-06, first request — mtsa NAS mount under quickcash)
 - **Lv.2** — Corrected to match MSC Trustgate's real Appendix B-4.0 template after Dejul shared the actual filed form: dropped the invented section (Purpose carries the technical detail inline), scope corrected to default to "all K8s nodes" not a single server, added the real `mtidverchecker` precedent (2026-07-14 request → 2026-07-21 completed) as the reference example, explicitly scoped out the approval chain and Section 2 Follow-up as outside this skill. (Origin: 2026-08-06, same session — real form: `Change Request Form (CRF).pdf`)
 - **Lv.3** — First non-NAS change type: cluster/storage maintenance (KVM7DC etcd 4→3 members + etcd data dir on NVMe via symlink). Added its Purpose/Reason/Impact/Note/Activities/Duration conventions and the `[confirm]` tag for unverified facts. (Origin: 2026-11-18/19, session 49)
-- **Lv.4** — Output is now a `.txt` file by default: `<project>\Documentation\CRF\CRF_<date>_<topic>.txt` with a header (title/drafted/status), the 6 fields and an OPEN ITEMS section, verified after writing and grepped for AI mentions. Added the second non-NAS change type, firewall/network access rule (KVM DC 4 nodes → HSM PQC, TCP 1792): all-nodes rule because pod egress is SNATed to the node IP, outbound-only/narrow-port wording, cross-network `[confirm]`, per-node + pod verification. New rules 8 (no AI mention/secrets in the file), 9 (open items live in the file), 10 (no hard line wraps: one line per paragraph/bullet/step, for clean pasting) and 11 (two styles: Details / Simple, asked every time; Simple = 1-3 sentences per paragraph, Note usually None — from the HSM CRF, where Dejul cut the text down and dropped the Note). (Origin: 2026-12-30 — first file `CRF_2026-12-30_HSM-Access-KVM-DC.txt`)
+- **Lv.4** — Output is now a `.txt` file by default: `<project>\Documentation\CRF\CRF_<date>_<topic>.txt` with a header (title/drafted/style/status), the 6 fields and an OPEN ITEMS section, verified after writing and grepped for AI mentions. Two styles asked every time (Step 0): 1. Details / 2. Simple. New rules 8 (no AI mention/secrets in the file), 9 (open items live in the file), 10 (no hard line wraps: one line per paragraph/bullet/step, for clean pasting) and 11 (two styles; Simple = 1-3 sentences per paragraph, Note usually None). (Origin: 2026-12-30)
