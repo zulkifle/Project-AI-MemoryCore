@@ -23,10 +23,11 @@
 3. Jumio proxy ICD v1.1 (2 docx + md in `docker\jumio-proxy\`): `userId` = "Applicant's MyKad number, e.g. 900101-14-5678." (no format check in code, so no "12 digits"). Version bump to v1.2 not answered.
 4. Zul: builds slow, same packages every time. Log confirmed ~2 min of yum per build (COPY before yum, no runner cache). Option A: `mtss-base` image (`a46c2f4`): base built only when `docker/base` changes, tag = tree id, pilot Dockerfile = FROM base + COPY. Local proof: images identical, 450 MB smaller. Zul pushed: pipeline #8 built the base + released `8-a46c2f4a`; Faris #9, #10 on the same base.
 5. Explained: base goes to Nexus only on `docker/base` changes; keep-3 cleanup only touches `mtss-pilot`; adding a JDK = edit base Dockerfile, test locally, push (WildFly follows `JAVA_HOME`).
+6. 2026-12-30: Jumio ICD bumped to **v1.2** (Zul agreed): new `Trustgate_Jumio_Proxy_ICD_v1.2.docx`, `..._v1.2_ATX.docx`, `Jumio-Proxy-ICD-v1.2.md` (cover, header, Revision History row 1.2 / 30 Dec 2026); v1.1 files restored to the issued originals. Not opened in Word yet; ATX copy needs Word encryption again before sending.
 
 ### Pending / Next
 - Zul: build time of `build:mtss:pilot` in pipeline #10; `git pull --ff-only` (clone behind 3).
-- Jumio ICD v1.2 + Revision History row? Faris Malay procedure (he already self-releases). Infra: test CRL server. Faris: `mobilePKIpilotEcc256v2.war` JBWS024109. Fakrul: DR secret + hostPath dirs. PDPA files in the MTSS repo. Prod move.
+- Zul: open the v1.2 ICDs in Word (layout check), encrypt the ATX copy before sending. Faris Malay procedure (he already self-releases). Infra: test CRL server. Faris: `mobilePKIpilotEcc256v2.war` JBWS024109. Fakrul: DR secret + hostPath dirs. PDPA files in the MTSS repo. Prod move.
 
 ## Previous Active Project (before MTSS)
 - Name: **LH Tools** (renamed from FileToolbox 2026-12-29), session 72 - saved 2026-12-29

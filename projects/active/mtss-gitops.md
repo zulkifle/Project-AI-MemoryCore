@@ -17,7 +17,7 @@
   2. Jessy (optional, needs the 6443 tunnel): pod 1/1, Argo Synced + Healthy, WAR count on `10-6d326b69`
   3. Zul's MTSS clone is behind 3 -> `git pull --ff-only` before any edit
   4. Prod (when Zul is ready): `docker/prod` FROM the same `mtss-base` + prod jobs in the MTSS repo (`when: manual`, IMAGE_REPO `mtss`, ARGOCD_APP `mtss`, GITOPS_PATH `apps/mtss/prod`, 5 mount paths), Faris confirms prod WARs. A base change then hits pilot and prod -> always via pilot first
-  5. Jumio ICD: ask whether to bump to v1.2 + Revision History row (userId description changed, still v1.1)
+  5. Jumio ICD v1.2 done 2026-12-30 (separate v1.2 files, v1.1 restored to the issued originals): Zul checks in Word, encrypts the ATX copy before sending
 - **Known Issues**:
   - The test CRL server is down (pilot updater now runs in the background; infra to restore it)
   - `mobilePKIpilotEcc256v2.war` fails to deploy (JBWS024109, Metro WS-TX vs JBossWS) - likely pre-existing, ask Faris
