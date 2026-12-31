@@ -7,12 +7,16 @@
 - **Period**: 2026-05-21 - Active
 - **Tech Stack**: Frontend: Chrome Extension MV3 (thin client) | Backend: SeQureMail Key API (Spring Boot 3.2 + MySQL + Flyway) + seqremail-admin (Spring Boot 3.2, port 8081) — Software HSM | Crypto: ECDH P-256 + AES-256-GCM double-envelope (server-side, pure JDK) | Auth: OTP email verification (JavaMailSender)
 - **Completion**: Phase 1 POC now ~99% feature-complete | **Enterprise Onboarding (Figure 13) Step 1 done, full workflow in progress** | **Individual Onboarding (Figure 6/7) done** | **Envelope v7 aligned with target architecture** | **SMS OTP complete and working** | **BRS 1.0.2 ~75% (coverage doc 2026-12-23); earlier note: ~35% of full 13-module BRS** (up from ~28% — Audit Management Phase 2 added, Enterprise/Individual Onboarding workflows built, SMS OTP integrated, envelope v7 aligned with boss's target design)
-- **Duration**: ~4 days (~97 hours estimate: ~41.5h through session 30 + ~16h sessions 31-33 + ~12h session 34 + ~10h session 35 + ~14h session 36 + ~3h session 37 + ~6h session 38 + ~8h session 39 + ~4h session 40 = ~101h; + ~8h session 51 = ~109h; + ~7h session 59 + ~5h session 59 cont. = ~121h; + ~8h session 64 = ~129h; + ~14h session 70 = ~143h; no recorded Time: values)
+- **Duration**: ~4 days (~97 hours estimate: ~41.5h through session 30 + ~16h sessions 31-33 + ~12h session 34 + ~10h session 35 + ~14h session 36 + ~3h session 37 + ~6h session 38 + ~8h session 39 + ~4h session 40 = ~101h; + ~8h session 51 = ~109h; + ~7h session 59 + ~5h session 59 cont. = ~121h; + ~8h session 64 = ~129h; + ~14h session 70 = ~143h; + ~10h session 74 = ~153h; no recorded Time: values)
 - **Pilot deployment (2026-10-06; 1.11 live since 2026-10-23)**: LIVE on Rancher — `https://digitalid2.msctrustgate.com/mytrustmail` (temporary; later `mytrustmail-pilot.msctrustgate.com` / prod `mytrustmail.msctrustgate.com`). Manifests at `C:\PROJECTS\DOCKER GITLAB\docker\mytrustmail\pilot\`; one-click scripts in repo `deploy\`.
 - **Due Date**: TBD
 
 ## Current Status
-- **Last Accessed**: 2026-12-24 (session 70), position #1
+- **Last Accessed**: 2026-12-31 (session 74), position #1
+- **Session 74 (2026-12-30 → 12-31) — HSM branch only (local, not pushed): post-quantum hybrid mode designed and phases P1-P4 built**
+  - Work stays in the separate HSM worktree/branch; master and live untouched. Details in the local auto-memory (not in this public repo).
+  - Spec approved by Zul; P1-P4 committed locally (key-api + extension); all unit and HSM integration tests pass.
+  - Next: P5 (admin portal + Outlook add-in), then a manual Gmail end-to-end test on local docker.
 - **Session 70 (2026-12-21 → 12-24) — HSM suite S2 end-to-end, BRS 1.0.2 code rows DONE and PUSHED to pilot**
   - **BRS 1.0.2 pushed**: master `c9c3ea7` = origin (key-api **1.16**, admin **1.20**, extension **1.0.4**, Outlook **1.0.5**) → pilot via GitLab CI (pipeline not checked by Jessy). One commit per row: `c6b2083` R5 classification defaults (V29) · `18ec423` R2 individual email limits Basic 1 / Standard 2 / Advanced 5 (existing extra addresses keep working, adding blocked) · `373f199` R4 Business Enterprise gating (`PackageFeatureService`: multiple domains, mail groups, security policy management; no subscription row = not restricted) · `7f429f3` R3 custom classification names (V31 `display_name`, label org > platform > standard) · `c736598` R6 Outlook classification select · `d134778` R7 FR-527 **Internal Only** (V32, admin option, **OFF by default** — Zul revised answer C: BRS 5.2.12.2 has no recipient-restriction row) · `b27c6c8` versions. Each commit compiles on its own; key-api 92/92, admin 143/143.
   - Zul tested R5, R2, R4, R3 (extension, local). R7 + R6 (Outlook) NOT tested — Zul accepted and asked to publish. Pilot still **DB key custody** (no HSM code on master).
@@ -404,6 +408,10 @@ Both fixes are in the same uncommitted working tree as session 24's drag-drop/ow
 
 ## Session History (Last 5)
 
+### 2026-12-30 → 12-31 (Session 74) - HSM branch: post-quantum hybrid mode, P1-P4 built (local)
+- **Changes**: Design approved; phases P1-P4 implemented and tested on the HSM branch (local only). Nothing pushed.
+- **Time Spent**: ~10 hours (estimate)
+
 ### 2026-12-21 → 12-24 (Session 70) - HSM S2 system test passed; BRS 1.0.2 rows 2-7 built, tested, pushed (pilot 1.16 / 1.20), Chrome 1.0.4 submitted
 - **Changes**: HSM worktree: S2 approved + built, LunaCustodyIT 11/11, first end-to-end HSM-mode test passed, S3/Outlook S2/A5. BRS 1.0.2 rows 5, 2, 4, 3, 6, 7 committed one per row and merged to master `c9c3ea7` (Internal Only default OFF after Zul's revision). Store ZIPs 1.0.4 built and checked; Chrome submitted, Edge/Firefox waiting on 2FA phone.
 - **Time Spent**: ~14 hours (estimate)
@@ -479,5 +487,5 @@ Project started 2026-05-21 as a Chrome MV3 POC to prove client-side email encryp
   - [ ] ~~Admin portal polish to BRS §5.2.3/§5.2.13 criteria~~ — in progress, see "Admin multi-tenant" item above; sidebar identity block + Profile page added 2026-08-27
 
 ---
-**Last Updated**: 2026-12-24 (session 70) | **Position**: #1/10 Active
+**Last Updated**: 2026-12-31 (session 74) | **Position**: #1/10 Active
 **Current Sprint**: Enterprise Onboarding (Figure 13) - Form Submission + Confirmation + Email Verification | Individual Onboarding (Figure 6/7) - Self-Service Registration | Envelope v7 Alignment | SMS OTP Integration Complete

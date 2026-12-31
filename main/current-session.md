@@ -2,10 +2,19 @@
 *Temporary working memory - resets each session, provides recap when AI restarts*
 
 ## Active Project
-- Name: **MTSS GitOps** - session 67 continued (2026-12-18 -> 12-29), saved 2026-12-29
-- Details: `projects/active/mtss-gitops.md`, repo `C:\PROJECTS\MTSS\Development\MTSS` (trustgate/MTSS)
-- Context: pilot on Nexus via the MTSS repo CI; **mtss-base live** (`a46c2f4`, base `mtss-base:e6aa446dbb9a`), pilot now `10-6d326b69` (Faris releases WARs himself). Prod still on the old registry.
-- Next: Zul checks the pilot build time of pipeline #10; prod move when Zul is ready (FROM the same base).
+- Name: **TG SeQureMail (MyTrustMail)** - session 74 (2026-12-30 -> 12-31), saved 2026-12-31
+- Details: `projects/active/tg-sequremail.md`; work on the HSM branch (local only, details in local auto-memory)
+- Next: P5 (admin + Outlook add-in), then Gmail e2e on local docker.
+
+## Session 74 (2026-12-30 -> 12-31) - MyTrustMail HSM branch: post-quantum hybrid mode, P1-P4 ✅ SAVED
+1. Design brainstormed and approved by Zul; spec in the app repo (HSM branch).
+2. P1-P4 implemented and tested locally (key-api + extension); nothing pushed, master untouched.
+
+### Pending / Next
+- P5 admin + Outlook; Gmail manual e2e; merge-time checklist (in the spec).
+
+## Previous Active Project (before MyTrustMail HSM)
+- Name: **MTSS GitOps** - saved 2026-12-29, `projects/active/mtss-gitops.md`; next: pilot build time check, prod move.
 
 ## Session 73 (2026-12-30) - CRF: pilot access to the internal HSM PQC + CRF skill Lv.4 ✅ SAVED
 1. Zul asked for a CRF so the DC cluster can reach the internal HSM PQC (office LAN, Luna NTLS port 1792). Reason on the form: the production HSM supports PQC but has max 5 partitions (Farzani), so the MyTrustMail pilot uses the internal HSM PQC.
